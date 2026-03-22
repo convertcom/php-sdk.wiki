@@ -98,7 +98,7 @@ When you call `ConvertSDK::create($config)`, a sequence of events unfolds intern
 1. **Configuration:** The SDK reads the `$config` array you provided. It sets defaults for any options you didn't specify.
 2. **PSR Discovery:** The SDK auto-discovers PSR-18 HTTP client and PSR-17 request/stream factories using `php-http/discovery`.
 3. **Manager Creation:** The factory creates instances of various specialized managers:
-    * `LogManager`: Handles logging messages (wraps your PSR-3 logger).
+    * `LogManager`: Handles logging messages (wraps PSR-3 loggers registered via the `logger.customLoggers` config).
     * `EventManager`: Manages internal events (like `Ready`).
     * `ApiManager`: Handles communication with the Convert API (using PSR-18 HTTP client).
     * `DataManager`: Stores and provides access to the fetched experiment data.
@@ -168,14 +168,26 @@ final class ConvertSDK
         // ...
 
         // Resolve PSR dependencies
-        $logger = $config['logger'] ?? new NullLogger();
+        $loggerConfig = is_array($config['logger'] ?? null) ? $config['logger'] : [];
+        $logLevel = $loggerConfig['logLevel'] ?? LogLevel::Warn;
+        $logManager = new LogManager(new NullLogger(), $logLevel);
+
+        // Add custom loggers (each entry: a PSR-3 LoggerInterface or
+        // an array {logger: LoggerInterface, logLevel?: LogLevel})
+        foreach ($loggerConfig['customLoggers'] ?? [] as $entry) {
+            if ($entry instanceof LoggerInterface) {
+                $logManager->addClient($entry, $logLevel);
+            } elseif (is_array($entry) && isset($entry['logger'])) {
+                $logManager->addClient($entry['logger'], $entry['logLevel'] ?? $logLevel);
+            }
+        }
+
         $cache = $config['cache'] ?? new ArrayCache();
         $httpClient = HttpClientDiscovery::find(); // PSR-18
 
         // Create managers
-        $loggerManager = new LogManager($logger);
-        $eventManager = new EventManager($loggerManager);
-        $apiManager = new ApiManager($configuration, $eventManager, $loggerManager, $httpClient);
+        $eventManager = new EventManager($logManager);
+        $apiManager = new ApiManager($configuration, $eventManager, $logManager, $httpClient);
         $bucketingManager = new BucketingManager(/* ... */);
         $ruleManager = new RuleManager(/* ... */);
         $dataManager = new DataManager($configuration, $bucketingManager, $ruleManager, $eventManager, $apiManager);
@@ -188,11 +200,11 @@ final class ConvertSDK
         $core = new Core($configuration, $dataManager, $eventManager, /* all managers... */);
 
         // Register shutdown handler for queue flushing
-        register_shutdown_function(function () use ($core) {
+        register_shutdown_function(static function () use ($apiManager): void {
             if (function_exists('fastcgi_finish_request')) {
                 fastcgi_finish_request();
             }
-            $core->flush();
+            $apiManager->releaseQueue('shutdown');
         });
 
         return $core;
@@ -201,6 +213,7 @@ final class ConvertSDK
 ```
 
 * The private constructor prevents direct instantiation — you must use the static `create()` method.
+* The `logger` config accepts an array with `logLevel` and `customLoggers` keys. Each custom logger is either a PSR-3 `LoggerInterface` or an array with `logger` and optional `logLevel` keys, allowing per-logger level overrides.
 * PSR-18 HTTP client is auto-discovered via `php-http/discovery`.
 * The PSR-16 cache is dual-purpose: config caching AND visitor data persistence.
 

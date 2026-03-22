@@ -137,7 +137,10 @@ $config = [
     'sdkKey' => 'YOUR_SDK_KEY',
     'environment' => 'production',
     'dataRefreshInterval' => 300000, // in milliseconds (5 minutes)
-    'logger' => $psrLogger,          // PSR-3 LoggerInterface
+    'logger' => [
+        'logLevel' => \ConvertSdk\Enums\LogLevel::Debug,
+        'customLoggers' => [$psrLogger], // array of PSR-3 LoggerInterface instances
+    ],
     'cache' => $psrCache,            // PSR-16 CacheInterface
 ];
 
@@ -151,14 +154,17 @@ $convert = ConvertSDK::create($config);
 | `sdkKey` | string | *Required if not providing `data`.* Your unique project identifier from Convert. |
 | `data` | array\|ConfigResponseData | *Required if not providing `sdkKey`.* Provide project configuration directly. |
 | `environment` | string | Target environment (e.g., `'staging'`, `'production'`). |
-| `logger` | LoggerInterface | PSR-3 compatible logger instance. Defaults to `NullLogger`. |
+| `logger` | array | Logging configuration array with `logLevel` and `customLoggers` keys. See [Logger Configuration](#logger-configuration) below. |
 | `cache` | CacheInterface | PSR-16 compatible cache. Used for config caching AND visitor data persistence. Defaults to `ArrayCache` (in-memory only). |
 | `dataStore` | object | Custom data store for visitor data. Overrides `cache` for visitor data if provided. Must implement `get($key)` and `set($key, $value)`. |
 | `dataRefreshInterval` | int | Cache TTL in milliseconds. Default: 300000 (5 minutes). |
 | `events.batch_size` | int | Max events per tracking batch. Default: 10. |
 | `network.tracking` | bool | Set `false` to disable tracking events. Default: `true`. |
+| `network.source` | string | SDK source identifier. Default: `'php-sdk'`. Can be overridden by the `VERSION` environment variable. |
 | `bucketing.hash_seed` | int | MurmurHash3 seed. Default: 9999. |
 | `bucketing.max_traffic` | int | Max hash value (100% traffic). Default: 10000. |
+| `bucketing.excludeExperienceIdHash` | bool | Exclude the experience ID from the hash input. Default: `false`. |
+| `rules.negation` | string | Negation character for rule matching. Default: `'!'`. |
 
 ### PSR Standards
 
@@ -166,7 +172,7 @@ The PHP SDK leverages three PSR standards:
 
 | PSR | Interface | Purpose | Default |
 |-----|-----------|---------|---------|
-| PSR-3 | `Psr\Log\LoggerInterface` | Logging | `NullLogger` (silent) |
+| PSR-3 | `Psr\Log\LoggerInterface` | Logging (via `logger.customLoggers[]`) | No custom loggers; internal `NullLogger` base |
 | PSR-16 | `Psr\SimpleCache\CacheInterface` | Config caching + visitor data | `ArrayCache` (in-memory) |
 | PSR-18 | `Psr\Http\Client\ClientInterface` | HTTP communication | Auto-discovered via `php-http/discovery` |
 
@@ -175,6 +181,37 @@ The PHP SDK leverages three PSR standards:
 2. **Visitor data store:** Bucketing decisions persist across HTTP requests, enabling cross-request conversion tracking.
 
 If you provide a persistent cache (Redis, Memcached, etc.), both config and visitor data persist automatically. If you need different persistence for visitor data, pass a separate `dataStore` option.
+
+### Logger Configuration
+
+The `logger` config accepts an array with two keys:
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `logLevel` | `LogLevel` | The minimum log level. Default: `LogLevel::Debug`. One of: `Trace`, `Debug`, `Info`, `Warn`, `Error`, `Silent`. |
+| `customLoggers` | `array` | An array of PSR-3 logger entries. Each entry is either a `LoggerInterface` instance or an array `['logger' => $loggerInstance, 'logLevel' => LogLevel::Info]` for per-logger level overrides. |
+
+```php
+use ConvertSdk\ConvertSDK;
+use ConvertSdk\Enums\LogLevel;
+use Monolog\Logger;
+use Monolog\Handler\StreamHandler;
+
+$monolog = new Logger('convert');
+$monolog->pushHandler(new StreamHandler('php://stderr'));
+
+$convert = ConvertSDK::create([
+    'sdkKey' => 'YOUR_SDK_KEY',
+    'logger' => [
+        'logLevel' => LogLevel::Debug,
+        'customLoggers' => [
+            $monolog,  // uses the global logLevel
+            // Or with per-logger level override:
+            // ['logger' => $monolog, 'logLevel' => LogLevel::Warn],
+        ],
+    ],
+]);
+```
 
 ### Providing a Persistent Cache (Recommended)
 

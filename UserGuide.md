@@ -173,12 +173,16 @@ $sdk = ConvertSDK::create([
     'environment' => 'production',
     'dataRefreshInterval' => 300000, // config cache TTL in ms (5 minutes)
     'data' => [],                // static project configuration (alternative to sdkKey)
-    'logger' => $psrLogger,      // optional PSR-3 LoggerInterface instance (e.g., Monolog)
+    'logger' => [                 // optional logging configuration
+        'logLevel' => \ConvertSdk\Enums\LogLevel::Debug,
+        'customLoggers' => [$psrLogger],  // array of PSR-3 LoggerInterface instances
+    ],
     'cache' => $psrCache,        // optional PSR-16 CacheInterface instance (e.g., Redis, Memcached)
     'dataStore' => null,         // optional visitor data store (defaults to the PSR-16 cache above)
     'bucketing' => [
         'hash_seed' => 9999,         // MurmurHash seed
         'max_traffic' => 10000,      // max hash value (100% traffic)
+        'excludeExperienceIdHash' => false, // exclude experience ID from hash input
     ],
     'events' => [
         'batch_size' => 10,          // max events per network batch
@@ -186,10 +190,12 @@ $sdk = ConvertSDK::create([
     'network' => [
         'tracking' => true,          // set false to disable tracking events
         'cacheLevel' => 'default',   // 'low' for short-lived cache (dev only)
+        'source' => 'php-sdk',       // SDK source identifier
     ],
     'rules' => [
         'keys_case_sensitive' => true,
         'comparisonProcessor' => null, // allows 3rd party comparison processor
+        'negation' => '!',            // negation character for rule matching
     ],
     'api' => [
         'endpoint' => [
@@ -204,7 +210,7 @@ $sdk = ConvertSDK::create([
 
 | Config Key | PSR Standard | Interface | Default |
 |------------|-------------|-----------|---------|
-| `logger` | PSR-3 | `Psr\Log\LoggerInterface` | `Psr\Log\NullLogger` (no logging) |
+| `logger.customLoggers[]` | PSR-3 | `Psr\Log\LoggerInterface` | Empty array (no custom loggers) |
 | `cache` | PSR-16 | `Psr\SimpleCache\CacheInterface` | `ConvertSdk\Cache\ArrayCache` (in-memory) |
 
 The `cache` option serves a **dual purpose**: it stores both the fetched project configuration (with TTL) and visitor bucketing data for cross-request persistence. See [Persistent DataStore](#14-persistent-datastore) for details.
