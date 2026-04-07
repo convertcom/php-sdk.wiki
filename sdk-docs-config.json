@@ -1,0 +1,65 @@
+{
+  "Quickstart.md": {
+    "title": "PHP Quickstart",
+    "slug": "php-quickstart",
+    "category_uri": "quickstarts",
+    "position": 2,
+    "excerpt": "Get running with the PHP SDK in 5 minutes"
+  },
+  "Installation.md": {
+    "title": "Installation",
+    "slug": "php-installation",
+    "category_uri": "sdk-php",
+    "position": 1,
+    "excerpt": "Install via Composer with PSR dependencies"
+  },
+  "Initialization.md": {
+    "title": "Initialization",
+    "slug": "php-initialization",
+    "category_uri": "sdk-php",
+    "position": 2,
+    "excerpt": "ConvertSDK::create() factory, synchronous init, PSR discovery"
+  },
+  "Configuration.md": {
+    "title": "Configuration Options",
+    "slug": "php-configuration",
+    "category_uri": "sdk-php",
+    "position": 3,
+    "excerpt": "Full SDK config reference with PSR integration"
+  },
+  "ReturnTypes.md": {
+    "title": "Return Types & DTOs",
+    "slug": "php-return-types",
+    "category_uri": "sdk-php",
+    "position": 4,
+    "excerpt": "PHP DTOs and backed enums"
+  },
+  "CodeExamples.md": {
+    "title": "Code Examples",
+    "slug": "php-code-examples",
+    "category_uri": "sdk-php",
+    "position": 5,
+    "excerpt": "Complete PHP examples for all SDK methods"
+  },
+  "SegmentsManager.md": {
+    "title": "Segments Manager",
+    "slug": "php-segments-manager",
+    "category_uri": "sdk-php",
+    "position": 6,
+    "excerpt": "PHP-specific segments handling"
+  },
+  "Testing.md": {
+    "title": "Testing",
+    "slug": "php-testing",
+    "category_uri": "sdk-php",
+    "position": 7,
+    "excerpt": "PHPUnit, cross-SDK parity tests, static analysis"
+  },
+  "Changelog.md": {
+    "title": "Changelog",
+    "slug": "php-changelog",
+    "category_uri": "sdk-php",
+    "position": 8,
+    "excerpt": "Release history"
+  }
+}
