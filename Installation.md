@@ -1,5 +1,7 @@
 # PHP SDK — Installation
 
+> **Source Repository:** [convertcom/php-sdk](https://github.com/convertcom/php-sdk) | [Wiki](https://github.com/convertcom/php-sdk/wiki) | [Packagist](https://packagist.org/packages/convertcom/convertcom-php-sdk)
+
 ## Requirements
 
 - **PHP 8.2, 8.3, or 8.4**
