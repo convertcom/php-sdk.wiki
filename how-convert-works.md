@@ -1,4 +1,4 @@
-# Welcome & Overview
+# Full Stack Method
 
 The Convert Fullstack SDK allows developers to integrate **A/B testing**, **feature flags**, and **personalization** into their applications. It manages different user *experiences* and *features* based on visitor data and defined rules, while also tracking visitor interactions and *conversions*.
 

@@ -1,4 +1,4 @@
-# Architecture Overview
+# Architecture
 
 The Convert Fullstack SDK is built as a set of specialized modules (called "Managers") coordinated by a central Core. Each manager handles one concern — bucketing, rules, data, API communication, etc. — and they collaborate to deliver the full experimentation workflow.
 

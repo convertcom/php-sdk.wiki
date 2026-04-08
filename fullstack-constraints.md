@@ -1,4 +1,4 @@
-# Fullstack Project Constraints
+# Requirements
 
 Fullstack projects differ from web-based projects. Key constraints:
 
