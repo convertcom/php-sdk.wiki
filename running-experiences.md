@@ -8,15 +8,6 @@ Once bucketed, the returned `BucketedVariation` object tells you which variation
 
 Evaluate a single experience by its unique key. Returns the bucketed variation if the visitor qualifies, or `null`/`undefined` if they do not.
 
-```javascript JavaScript
-const variation: BucketedVariation = userContext.runExperience('experience-key');
-
-// With attributes:
-const variation: BucketedVariation = userContext.runExperience('experience-key', {
-  locationProperties: { url: '/' },
-  visitorProperties: { country: 'US' }
-});
-```
 ```php PHP
 use ConvertSdk\DTO\BucketedVariation;
 use OpenAPI\Client\BucketingAttributes;
@@ -44,16 +35,6 @@ $variation = $context->runExperience('experience-key', new BucketingAttributes([
 
 Loop through every active experience in the project, evaluate targeting rules for each, and return the selected variation for every experience the visitor qualifies for.
 
-```javascript JavaScript
-const variations: BucketedVariation[] = userContext.runExperiences();
-
-// With attributes:
-const variations: BucketedVariation[] = userContext.runExperiences({
-  locationProperties: { url: '/pricing' },
-  visitorProperties: { plan: 'pro' },
-  enableTracking: true
-});
-```
 ```php PHP
 use ConvertSdk\DTO\BucketedVariation;
 use OpenAPI\Client\BucketingAttributes;
@@ -107,22 +88,6 @@ See the [Data Model](https://github.com/convertcom/php-sdk/wiki/data-model) for 
 
 A full flow: initialize the SDK, create a user context, run an experience, and use the result.
 
-```javascript JavaScript
-import type {
-  ConvertInterface, ConvertConfig, ContextInterface, BucketedVariation
-} from '@convertcom/js-sdk';
-import ConvertSDK from '@convertcom/js-sdk';
-
-const convertSDK: ConvertInterface = new ConvertSDK({
-  sdkKey: 'xxx'
-} as ConvertConfig);
-
-convertSDK.onReady().then(() => {
-  const context: ContextInterface = convertSDK.createContext('user-unique-id');
-  const variation: BucketedVariation = context.runExperience('experience-key');
-  console.log(variation);
-});
-```
 ```php PHP
 use ConvertSdk\ConvertSDK;
 use ConvertSdk\DTO\BucketedVariation;

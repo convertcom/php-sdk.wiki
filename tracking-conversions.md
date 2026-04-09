@@ -6,9 +6,6 @@ Conversion tracking lets you record goal completions for visitors bucketed into 
 
 Track a goal conversion by passing its unique key:
 
-```javascript JavaScript
-userContext.trackConversion('goal-key');
-```
 ```php PHP
 $context->trackConversion('goal-key');
 ```
@@ -17,21 +14,6 @@ $context->trackConversion('goal-key');
 
 You can pass additional attributes to control rule matching, attach revenue data, and configure tracking behavior:
 
-```javascript JavaScript
-userContext.trackConversion('goal-key', {
-  ruleData: {
-    action: 'buy'
-  },
-  conversionData: [
-    { key: 'amount', value: 10.3 },
-    { key: 'productsCount', value: 2 },
-    { key: 'transactionId', value: 'transaction-unique-id' }
-  ],
-  conversionSetting: {
-    forceMultipleTransactions: false
-  }
-});
-```
 ```php PHP
 use ConvertSdk\DTO\ConversionAttributes;
 use ConvertSdk\DTO\GoalData;
@@ -74,15 +56,6 @@ The PHP SDK also supports `customDimension1` through `customDimension5` for addi
 
 To report revenue, include `conversionData` with your conversion. At minimum, pass `amount` and `transactionId`:
 
-```javascript JavaScript
-userContext.trackConversion('purchase-completed', {
-  conversionData: [
-    { key: 'amount', value: 99.99 },
-    { key: 'productsCount', value: 3 },
-    { key: 'transactionId', value: 'txn-abc-123' }
-  ]
-});
-```
 ```php PHP
 use ConvertSdk\DTO\ConversionAttributes;
 use ConvertSdk\DTO\GoalData;
@@ -105,17 +78,6 @@ By default, each goal fires **once per visitor per experience**. Subsequent call
 
 For recurring transactions such as subscription renewals, override deduplication by setting `forceMultipleTransactions` to `true`:
 
-```javascript JavaScript
-userContext.trackConversion('subscription-renewal', {
-  conversionData: [
-    { key: 'amount', value: 29.99 },
-    { key: 'transactionId', value: 'renewal-456' }
-  ],
-  conversionSetting: {
-    forceMultipleTransactions: true
-  }
-});
-```
 ```php PHP
 use ConvertSdk\DTO\ConversionAttributes;
 use ConvertSdk\DTO\GoalData;

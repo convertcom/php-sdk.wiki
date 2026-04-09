@@ -55,13 +55,6 @@ This wiki contains two types of pages:
 | [Persistent DataStore](persistent-datastore) | Custom data store integration for visitor state persistence |
 | [Troubleshooting](troubleshooting) | Common issues, debugging techniques, diagnostic steps |
 
-## Edge & Integrations (Shared)
-
-| Page | When to read |
-|------|-------------|
-| [Cloudflare Workers](cloudflare-workers) | Edge-side experimentation using Cloudflare Workers |
-| [LLM / AI Testing](llm-testing) | Server-side A/B testing for LLM prompts and responses via llms.txt |
-
 ## Contributing
 
 | Page | When to read |

@@ -21,30 +21,6 @@ In the PHP SDK, the DataStore defaults to the PSR-16 `CacheInterface` provided v
 
 ## Implementing a Custom DataStore
 
-```javascript JavaScript
-import type {ConvertInterface, ConvertConfig} from '@convertcom/js-sdk';
-import ConvertSDK from '@convertcom/js-sdk';
-
-class CustomDataStore {
-  #data = {};
-
-  get(key) {
-    if (!key) return this.#data;
-    return this.#data[key.toString()];
-  }
-
-  set(key, value) {
-    if (!key) throw new Error('Invalid CustomDataStore key!');
-    this.#data[key.toString()] = value;
-  }
-}
-
-const dataStore = new CustomDataStore();
-const convertSDK: ConvertInterface = new ConvertSDK({
-  sdkKey: 'xxx',
-  dataStore
-} as ConvertConfig);
-```
 ```php PHP
 use ConvertSdk\ConvertSDK;
 use Symfony\Component\Cache\Adapter\RedisAdapter;
@@ -99,20 +75,6 @@ When `dataStore` is provided, it takes precedence over `cache` for visitor data.
 
 Pass the DataStore when creating the SDK instance:
 
-```javascript JavaScript
-import ConvertSDK from '@convertcom/js-sdk';
-
-const convertSDK = new ConvertSDK({
-  sdkKey: 'xxx',
-  dataStore: myDataStoreInstance
-});
-
-convertSDK.onReady().then(() => {
-  const context = convertSDK.createContext('user-123');
-  const variation = context.runExperience('experience-key');
-  // Bucketing decision is persisted via the DataStore
-});
-```
 ```php PHP
 use ConvertSdk\ConvertSDK;
 

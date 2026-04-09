@@ -4,17 +4,6 @@ A `Context` ties all SDK actions to a specific visitor. A unique visitor ID is r
 
 ## Creating a User Context
 
-```javascript JavaScript
-import type {ContextInterface} from '@convertcom/js-sdk';
-
-const userContext = convertSDK.createContext(
-  'user-unique-id',
-  {
-    country: 'US',
-    language: 'en'
-  }
-);
-```
 ```php PHP
 use ConvertSdk\Interfaces\ContextInterface;
 
@@ -43,14 +32,6 @@ Every context method that runs experiences or features accepts an optional attri
 | `typeCasting` | boolean | Auto-convert feature variable values to the variable's defined type (default: `true`) |
 | `experienceKeys` | string[] | Limit feature evaluation to specific experiences only |
 
-```javascript JavaScript
-const variation = userContext.runExperience('experience-key', {
-  locationProperties: { url: '/pricing' },
-  visitorProperties: { plan: 'pro' },
-  updateVisitorProperties: true,
-  enableTracking: true
-});
-```
 ```php PHP
 use OpenAPI\Client\BucketingAttributes;
 
@@ -70,12 +51,6 @@ Visitor properties are key-value pairs used in audience evaluation and segment m
 
 Permanently merges new properties into the visitor's existing properties.
 
-```javascript JavaScript
-userContext.updateVisitorProperties({
-  weather: 'rainy',
-  plan: 'enterprise'
-});
-```
 ```php PHP
 // Set a single attribute
 $context->setAttribute('weather', 'rainy');
@@ -97,12 +72,6 @@ $context->updateVisitorProperties('visitor-unique-id', [
 
 Visitor properties can also be updated inline when calling any experience or feature method by setting `updateVisitorProperties` to `true` in the attributes:
 
-```javascript JavaScript
-const variation = userContext.runExperience('experience-key', {
-  visitorProperties: { weather: 'rainy' },
-  updateVisitorProperties: true
-});
-```
 ```php PHP
 use OpenAPI\Client\BucketingAttributes;
 
@@ -116,11 +85,6 @@ $variation = $context->runExperience('experience-key', new BucketingAttributes([
 
 Custom segments represent audiences of type `segmentation`. Use `runCustomSegments` to evaluate segment rules against the current visitor context.
 
-```javascript JavaScript
-userContext.runCustomSegments(['segment-key-1', 'segment-key-2'], {
-  enabled: true
-});
-```
 ```php PHP
 $context->runCustomSegments(['segment-key-1', 'segment-key-2'], [
     'ruleData' => ['enabled' => true],
@@ -147,13 +111,6 @@ Default segments are used for Convert reporting. Use `setDefaultSegments` to per
 - `visitorType`
 - `country`
 
-```javascript JavaScript
-userContext.setDefaultSegments({
-  country: 'US',
-  browser: 'chrome',
-  devices: 'desktop'
-});
-```
 ```php PHP
 $context->setDefaultSegments([
     'country' => 'US',
@@ -174,15 +131,6 @@ You can look up any entity in the project configuration by its key or numeric ID
 
 ### Get Entity by Key
 
-```javascript JavaScript
-import ConvertSDK, {EntityType} from '@convertcom/js-sdk';
-import type {Experience} from '@convertcom/js-sdk';
-
-const experience = userContext.getConfigEntity(
-  'experience-key',
-  EntityType.EXPERIENCE
-);
-```
 ```php PHP
 use ConvertSdk\Enums\EntityType;
 
@@ -198,19 +146,6 @@ $experience = $context->getConfigEntity('experience-key', EntityType::Experience
 
 ### Get Entity by ID
 
-```javascript JavaScript
-import ConvertSDK, {EntityType, VariationChangeType} from '@convertcom/js-sdk';
-import type {BucketedVariation, Feature, VariationChange} from '@convertcom/js-sdk';
-
-const variation = userContext.runExperience('experience-key');
-const changesData = variation.changes.find(
-  ({type}) => type === VariationChangeType.FULLSTACK_FEATURE
-);
-const feature = userContext.getConfigEntityById(
-  changesData.data.feature_id,
-  EntityType.FEATURE
-);
-```
 ```php PHP
 use ConvertSdk\Enums\EntityType;
 

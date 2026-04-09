@@ -6,17 +6,6 @@ Features are resolved through variations of relevant experiences. When you run a
 
 Returns a single feature's status and variable values for the current visitor.
 
-```javascript JavaScript
-const feature = userContext.runFeature('feature-key');
-
-// With attributes and experience filter:
-const feature = userContext.runFeature('feature-key', {
-  locationProperties: { url: '/settings' },
-  visitorProperties: { role: 'admin' },
-  typeCasting: true,
-  experienceKeys: ['specific-experience-key']
-});
-```
 ```php PHP
 use ConvertSdk\DTO\BucketedFeature;
 use ConvertSdk\Enums\FeatureStatus;
@@ -47,16 +36,6 @@ $feature = $context->runFeature('feature-key', new BucketingAttributes([
 
 Returns all features with their status and variable values for the current visitor.
 
-```javascript JavaScript
-const features = userContext.runFeatures();
-
-// With attributes:
-const features = userContext.runFeatures({
-  locationProperties: { url: '/dashboard' },
-  visitorProperties: { tier: 'premium' },
-  typeCasting: true
-});
-```
 ```php PHP
 use ConvertSdk\DTO\BucketedFeature;
 use OpenAPI\Client\BucketingAttributes;
@@ -95,25 +74,6 @@ Each resolved feature is returned as a `BucketedFeature` with the following fiel
 
 End-to-end flow: initialize the SDK, create a user context, run a feature, and check its status and variables.
 
-```javascript JavaScript
-import type {
-  ConvertInterface, ConvertConfig, ContextInterface, BucketedFeature
-} from '@convertcom/js-sdk';
-import ConvertSDK from '@convertcom/js-sdk';
-
-const convertSDK = new ConvertSDK({
-  sdkKey: 'xxx'
-});
-
-convertSDK.onReady().then(() => {
-  const context = convertSDK.createContext('user-unique-id');
-  const feature = context.runFeature('feature-key');
-
-  if (feature && feature.status === 'enabled') {
-    console.log('Feature is enabled with variables:', feature.variables);
-  }
-});
-```
 ```php PHP
 use ConvertSdk\ConvertSDK;
 use ConvertSdk\DTO\BucketedFeature;

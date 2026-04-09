@@ -36,11 +36,6 @@
 - [Persistent DataStore](https://github.com/convertcom/php-sdk/wiki/persistent-datastore)
 - [Troubleshooting](https://github.com/convertcom/php-sdk/wiki/troubleshooting)
 
-**Edge & Integrations**
-
-- [Cloudflare Workers](https://github.com/convertcom/php-sdk/wiki/cloudflare-workers)
-- [LLM / AI Testing](https://github.com/convertcom/php-sdk/wiki/llm-testing)
-
 **Contributing**
 
 - [Testing](https://github.com/convertcom/php-sdk/wiki/Testing)
