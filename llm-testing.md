@@ -1195,7 +1195,7 @@ A: No, statistical calculations remain valid as long as:
 A: Minimal impact. Benchmarks:
 - SDK initialization: ~100-200ms (once at startup)
 - Context creation + decision: ~1-5ms per request
-- Cookie read/write: <1ms
+- Cookie read/write: < 1ms
 
 For high-traffic sites, consider:
 - Edge computing (Cloudflare Workers, Vercel Edge Functions)
