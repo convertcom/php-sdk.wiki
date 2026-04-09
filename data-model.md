@@ -248,7 +248,7 @@ sequenceDiagram
         DM->>BM: Assign variation (if rules pass)
         BM-->>DM: Variation selected
         DM-->>FM: BucketedVariation (with changes[])
-        Note over FM: Inspect changes[] for fullStackFeature<br/>where feature_id = 42<br/>Extract variables_data
+        Note over FM: Inspect changes[] for fullStackFeature\nwhere feature_id = 42\nExtract variables_data
     end
     FM-->>Ctx: BucketedFeature {status: "enabled", variables: [...]}
     Ctx-->>App: BucketedFeature

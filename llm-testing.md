@@ -70,19 +70,19 @@ graph TB
     end
     
     subgraph "Your Server (Node.js / Express)"
-        C[Express Middleware:<br/>SDK Initialization]
-        D[Create/Retrieve<br/>Visitor ID]
-        E[Read Cookie:<br/>convert_sdk_vid]
-        F[Context = SDK.createContext<br/>visitorId + attributes]
-        G[Run ALL Experiments:<br/>runExperiences]
-        H[Store Decisions<br/>in Cookie]
+        C[Express Middleware:\nSDK Initialization]
+        D[Create/Retrieve\nVisitor ID]
+        E[Read Cookie:\nconvert_sdk_vid]
+        F[Context = SDK.createContext\nvisitorId + attributes]
+        G[Run ALL Experiments:\nrunExperiences]
+        H[Store Decisions\nin Cookie]
         I{Route?}
-        J[Read variant file:<br/>llms-v1.txt or llms-v2.txt]
-        K[Render page using<br/>experiment decisions]
+        J[Read variant file:\nllms-v1.txt or llms-v2.txt]
+        K[Render page using\nexperiment decisions]
     end
     
     subgraph "Persistent Storage"
-        L[(Cookie: convert_sdk_vid<br/>bucketing data)]
+        L[(Cookie: convert_sdk_vid\nbucketing data)]
     end
     
     A -->|1| C
@@ -99,7 +99,7 @@ graph TB
     I -->|/llms.txt| J
     I -->|other routes| K
     
-    J -->|8| M[Return text/plain<br/>with Cache-Control]
+    J -->|8| M[Return text/plain\nwith Cache-Control]
     K -->|8| N[Return HTML]
     
     style G fill:#e1f5ff
@@ -122,34 +122,34 @@ sequenceDiagram
     
     par AI Crawler Request
         Crawler->>+Server: GET /llms.txt
-        Server->>Server: Extract/Generate visitor_id from<br/>Cookie or User-Agent hash
+        Server->>Server: Extract/Generate visitor_id from\nCookie or User-Agent hash
         Server->>Cookie: Read convert_sdk_vid cookie
         Cookie-->>Server: {bucketing: {exp123: var2}}
         Server->>+SDK: createContext(visitor_id, {})
         SDK-->>-Server: Context
         Server->>+SDK: context.runExperiences()
-        Note right of SDK: Returns Array<BucketedVariation>
+        Note right of SDK: Returns Array of BucketedVariation
         SDK-->>-Server: [{experienceKey: 'exp123', key: 'variation-2'}, ...]
         Server->>Cookie: Set convert_sdk_vid cookie (updated)
         Server->>Server: Find: variations.find(v => v.experienceKey === 'exp123')
         Server->>Files: Read llms/variation-2.txt
         Files-->>Server: Content
-        Server-->>-Crawler: 200 text/plain<br/>Cache-Control: private, max-age=86400
+        Server-->>-Crawler: 200 text/plain\nCache-Control: private, max-age=86400
     end
     
     par User Browser Request
         Browser->>+Server: GET /pricing
-        Server->>Server: Extract visitor_id from<br/>convert_sdk_vid cookie
+        Server->>Server: Extract visitor_id from\nconvert_sdk_vid cookie
         Server->>Cookie: Read convert_sdk_vid cookie
         Cookie-->>Server: {bucketing: {exp123: var1}}
         Server->>+SDK: createContext(visitor_id, {device: desktop})
         SDK-->>-Server: Context
         Server->>+SDK: context.runExperiences()
-        Note right of SDK: Returns Array<BucketedVariation>
+        Note right of SDK: Returns Array of BucketedVariation
         SDK-->>-Server: [{experienceKey: 'exp123', key: 'variation-1'}, ...]
         Server->>Cookie: Set convert_sdk_vid cookie (updated)
         Server->>Server: Render pricing page using var-1
-        Server-->>-Browser: 200 text/html<br/>Set-Cookie: convert_sdk_vid=...
+        Server-->>-Browser: 200 text/html\nSet-Cookie: convert_sdk_vid=...
     end
 
     Note over Crawler,Files: Both requests use consistent visitor IDs → consistent variations
