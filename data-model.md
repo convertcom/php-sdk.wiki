@@ -36,13 +36,13 @@ The root configuration object returned by the Convert CDN or provided as static 
 |-------|------|-------------|
 | `account_id` | string | Convert account identifier |
 | `project` | ConfigProject | Project settings (id, name, global JS/CSS, environments, settings) |
-| `goals` | Array\<ConfigGoal\> | All goals defined in the project |
-| `locations` | Array\<ConfigLocation\> | All locations (site areas) defined in the project |
-| `audiences` | Array\<ConfigAudience\> | All audiences defined in the project |
-| `segments` | Array\<ConfigSegment\> | All segments (segmentation audiences) defined in the project |
-| `experiences` | Array\<ConfigExperience\> | All experiences (A/B tests, feature rollouts) |
-| `archived_experiences` | Array\<string\> | IDs of archived experiences |
-| `features` | Array\<ConfigFeature\> | All features (variables) defined in the project |
+| `goals` | `Array<ConfigGoal>` | All goals defined in the project |
+| `locations` | `Array<ConfigLocation>` | All locations (site areas) defined in the project |
+| `audiences` | `Array<ConfigAudience>` | All audiences defined in the project |
+| `segments` | `Array<ConfigSegment>` | All segments (segmentation audiences) defined in the project |
+| `experiences` | `Array<ConfigExperience>` | All experiences (A/B tests, feature rollouts) |
+| `archived_experiences` | `Array<string>` | IDs of archived experiences |
+| `features` | `Array<ConfigFeature>` | All features (variables) defined in the project |
 | `is_debug` | boolean | Whether debug mode is enabled for this project |
 
 **CDN Endpoint:** `https://cdn-4.convertexperiments.com/api/v1/config/{account_id}/{project_id}`
@@ -60,11 +60,11 @@ An experience represents a single A/B test or feature rollout. It contains the t
 | `key` | string | Unique key identifier (used in SDK method calls) |
 | `status` | ExperienceStatuses | `'draft'` \| `'active'` \| `'paused'` \| `'completed'` \| `'scheduled'` |
 | `type` | string | `'a/b_fullstack'` or `'feature_rollout'` (see below) |
-| `variations` | Array\<ExperienceVariationConfig\> | List of variations (including original/control) |
-| `locations` | Array\<string\> \| null | List of location IDs where the experience runs (mutually exclusive with `site_area`) |
+| `variations` | `Array<ExperienceVariationConfig>` | List of variations (including original/control) |
+| `locations` | `Array<string>` \| null | List of location IDs where the experience runs (mutually exclusive with `site_area`) |
 | `site_area` | RuleObject \| null | Inline rules defining where the experience runs (mutually exclusive with `locations`) |
-| `audiences` | Array\<string\> \| null | List of audience IDs that the visitor must match |
-| `goals` | Array\<string\> | List of goal IDs tracked by this experience |
+| `audiences` | `Array<string>` \| null | List of audience IDs that the visitor must match |
+| `goals` | `Array<string>` | List of goal IDs tracked by this experience |
 | `global_js` | string | Global JavaScript executed before variation changes |
 | `global_css` | string | Global stylesheet applied to all variations |
 | `version` | number | Experience version number |
@@ -94,7 +94,7 @@ A variation represents one version of an experience. Each experience has at leas
 | `key` | string | Unique key identifier |
 | `traffic_allocation` | number | Traffic percentage (0-10000, where 10000 = 100%). The total across all variations in an experience should sum to 10000. |
 | `status` | VariationStatuses | `'stopped'` \| `'running'` |
-| `changes` | Array\<ExperienceChangeServing\> | List of changes applied when this variation is selected |
+| `changes` | `Array<ExperienceChangeServing>` | List of changes applied when this variation is selected |
 
 ### BucketedVariation (Runtime Extension)
 
@@ -129,7 +129,7 @@ Links a variation to a feature and provides the variable values for that feature
 | Field | Type | Description |
 |-------|------|-------------|
 | `feature_id` | number | ID of the linked ConfigFeature (foreign key to `features[]`) |
-| `variables_data` | Record\<string, unknown\> | Key-value map of variable values (variable key to its value for this variation) |
+| `variables_data` | `Record<string, unknown>` | Key-value map of variable values (variable key to its value for this variation) |
 
 > **SDK behavior:** The `FeatureManager.runFeatures()` method explicitly checks each change's `type` and **skips any change that is not `fullStackFeature`** with a warning log. Other change types (`defaultCode`, `customCode`, `defaultRedirect`, `richStructure`, `defaultCodeMultipage`) exist in the enum and serving spec for web-based projects but are not processed by the Fullstack SDK.
 
@@ -144,7 +144,7 @@ A feature represents a named flag or set of configuration variables. Features ar
 | `id` | string | Unique identifier |
 | `name` | string | Human-readable name |
 | `key` | string | Unique key identifier (used in `runFeature('key')` calls) |
-| `variables` | Array\<FeatureVariableItemData\> | List of typed variables defined for this feature |
+| `variables` | `Array<FeatureVariableItemData>` | List of typed variables defined for this feature |
 
 ### BucketedFeature (Runtime Result)
 
@@ -157,7 +157,7 @@ When the SDK evaluates a feature for a visitor, it returns a `BucketedFeature` o
 | `key` | string | Feature key |
 | `name` | string | Feature name |
 | `status` | FeatureStatus | `'enabled'` or `'disabled'` |
-| `variables` | Array\<{key, value}\> | Resolved variable values (only when enabled) |
+| `variables` | `Array<{key, value}>` | Resolved variable values (only when enabled) |
 | `experienceKey` | string | Key of the experience that enabled this feature |
 | `experienceId` | string | ID of the experience that enabled this feature |
 | `experienceName` | string | Name of the experience |
