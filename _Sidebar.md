@@ -1,18 +1,46 @@
-**User Guide**
+**Getting Started**
 
-- [User Guide](https://github.com/convertcom/php-sdk/wiki/UserGuide)
-- [Data Model Reference](https://github.com/convertcom/php-sdk/wiki/DataModel)
+- [How Convert Works](https://github.com/convertcom/php-sdk/wiki/how-convert-works)
+- [Architecture Overview](https://github.com/convertcom/php-sdk/wiki/architecture-overview)
+- [Data Model Reference](https://github.com/convertcom/php-sdk/wiki/data-model)
+- [Quickstart Overview](https://github.com/convertcom/php-sdk/wiki/quickstart-overview)
+- [Requirements](https://github.com/convertcom/php-sdk/wiki/fullstack-constraints)
 
-**Core Modules**
+**PHP SDK**
 
-1. [ConvertSDK / Core](https://github.com/convertcom/php-sdk/wiki/Core)
-2. [Context](https://github.com/convertcom/php-sdk/wiki/Context)
-3. [ExperienceManager](https://github.com/convertcom/php-sdk/wiki/ExperienceManager)
-4. [FeatureManager](https://github.com/convertcom/php-sdk/wiki/FeatureManager)
-5. [DataManager](https://github.com/convertcom/php-sdk/wiki/DataManager)
-6. [BucketingManager](https://github.com/convertcom/php-sdk/wiki/BucketingManager)
-7. [RuleManager](https://github.com/convertcom/php-sdk/wiki/RuleManager)
-8. [ApiManager](https://github.com/convertcom/php-sdk/wiki/ApiManager)
-9. [EventManager](https://github.com/convertcom/php-sdk/wiki/EventManager)
-10. [SegmentsManager](https://github.com/convertcom/php-sdk/wiki/SegmentsManager)
-11. [Config / Types](https://github.com/convertcom/php-sdk/wiki/ConfigTypes)
+- [Quickstart](https://github.com/convertcom/php-sdk/wiki/Quickstart)
+- [Installation](https://github.com/convertcom/php-sdk/wiki/Installation)
+- [Initialization](https://github.com/convertcom/php-sdk/wiki/Initialization)
+- [Configuration](https://github.com/convertcom/php-sdk/wiki/Configuration)
+- [Return Types & DTOs](https://github.com/convertcom/php-sdk/wiki/ReturnTypes)
+- [Code Examples](https://github.com/convertcom/php-sdk/wiki/CodeExamples)
+- [Segments Manager](https://github.com/convertcom/php-sdk/wiki/SegmentsManager)
+
+**Core Concepts**
+
+- [Experiences & Variations](https://github.com/convertcom/php-sdk/wiki/experiences-and-variations)
+- [Feature Flags](https://github.com/convertcom/php-sdk/wiki/feature-flags)
+- [Bucketing Algorithm](https://github.com/convertcom/php-sdk/wiki/bucketing-algorithm)
+- [Rule Evaluation](https://github.com/convertcom/php-sdk/wiki/rule-evaluation)
+- [Segments](https://github.com/convertcom/php-sdk/wiki/segments)
+- [Data Management](https://github.com/convertcom/php-sdk/wiki/data-management)
+- [Event System](https://github.com/convertcom/php-sdk/wiki/event-system)
+- [API Communication](https://github.com/convertcom/php-sdk/wiki/api-communication)
+
+**How-To Guides**
+
+- [Running Experiences](https://github.com/convertcom/php-sdk/wiki/running-experiences)
+- [Running Features](https://github.com/convertcom/php-sdk/wiki/running-features)
+- [Tracking Conversions](https://github.com/convertcom/php-sdk/wiki/tracking-conversions)
+- [Visitor Context](https://github.com/convertcom/php-sdk/wiki/visitor-context)
+- [Persistent DataStore](https://github.com/convertcom/php-sdk/wiki/persistent-datastore)
+- [Troubleshooting](https://github.com/convertcom/php-sdk/wiki/troubleshooting)
+
+**Edge & Integrations**
+
+- [Cloudflare Workers](https://github.com/convertcom/php-sdk/wiki/cloudflare-workers)
+- [LLM / AI Testing](https://github.com/convertcom/php-sdk/wiki/llm-testing)
+
+**Contributing**
+
+- [Testing](https://github.com/convertcom/php-sdk/wiki/Testing)
