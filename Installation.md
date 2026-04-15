@@ -1,14 +1,13 @@
 # PHP SDK — Installation
 
-> **Source Repository:** [convertcom/php-sdk](https://github.com/convertcom/php-sdk) | [Wiki](https://github.com/convertcom/php-sdk/wiki) | [Packagist](https://packagist.org/packages/convertcom/convertcom-php-sdk)
+> **Source Repository:** [convertcom/php-sdk](https://github.com/convertcom/php-sdk) | [Wiki](https://github.com/convertcom/php-sdk/wiki) | [Packagist](https://packagist.org/packages/convertcom/php-sdk)
 
 ## Requirements
 
 - **PHP 8.2, 8.3, or 8.4**
-- A PSR-18 HTTP client (e.g., `guzzlehttp/guzzle ^7`)
 - A [Convert Experiences](https://www.convert.com/) account with an SDK key
 
-The SDK auto-discovers your PSR-18 client via [`php-http/discovery`](https://github.com/php-http/discovery). Install any compliant client — no adapter code needed.
+The SDK ships with [Guzzle](https://github.com/guzzle/guzzle) (`guzzlehttp/guzzle ^7`) as its default PSR-18 HTTP client, auto-discovered at runtime via [`php-http/discovery`](https://github.com/php-http/discovery). No adapter code is required. To use a different PSR-18 client, see [Swapping the PSR-18 Client](#swapping-the-psr-18-client) below.
 
 ## Install via Composer
 
@@ -16,26 +15,27 @@ The SDK auto-discovers your PSR-18 client via [`php-http/discovery`](https://git
 composer require convertcom/php-sdk
 ```
 
-This installs the SDK and all internal packages.
+This installs the SDK and its external PSR dependencies (`psr/log`, `psr/simple-cache`, `php-http/discovery`, and Guzzle as the default PSR-18 HTTP client).
 
-## Install a PSR-18 HTTP Client
+## Swapping the PSR-18 Client
 
-You must also install a PSR-18 HTTP client. For example:
+Guzzle is bundled automatically — most users don't need to change anything. To use a different PSR-18 client (e.g., `symfony/http-client`, `php-http/curl-client`), remove Guzzle and install the replacement:
 
 ```bash
-composer require guzzlehttp/guzzle
+composer remove guzzlehttp/guzzle
+composer require symfony/http-client
 ```
 
-Any PSR-18 compliant client works (e.g., `symfony/http-client`, `php-http/curl-client`).
+`php-http/discovery` will then pick up the new client automatically. Any PSR-18 compliant client works.
 
 ## PSR Standards
 
 | Standard | Package | Version | Purpose | Required |
 |----------|---------|---------|---------|----------|
-| PSR-3 | `psr/log` | `^3.0` | Logging interface | Bundled (installed automatically) |
-| PSR-16 | `psr/simple-cache` | `^3.0` | Simple cache (config + visitor data) | Bundled (installed automatically) |
-| PSR-17 | *(auto-discovered)* | — | HTTP message factories | User must install one |
-| PSR-18 | *(auto-discovered)* | — | HTTP client | User must install one |
+| PSR-3 | `psr/log` | `^3.0` | Logging interface | Bundled |
+| PSR-16 | `psr/simple-cache` | `^3.0` | Simple cache (config + visitor data) | Bundled |
+| PSR-17 | *(auto-discovered)* | — | HTTP message factories | Bundled (via Guzzle by default) |
+| PSR-18 | *(auto-discovered)* | — | HTTP client | Bundled (Guzzle by default; swappable) |
 
 ## Dependencies
 
@@ -46,6 +46,7 @@ The following packages are pulled in automatically via Composer:
 | `psr/log` | `^3.0` | PSR-3 logging interface |
 | `psr/simple-cache` | `^3.0` | PSR-16 simple cache interface |
 | `php-http/discovery` | `^1.19` | Auto-discovers PSR-18 HTTP client and PSR-17 factories |
+| `guzzlehttp/guzzle` | `^7.3` | Default PSR-18 HTTP client (see [Swapping the PSR-18 Client](#swapping-the-psr-18-client) above) |
 
 ## Fullstack Project Constraints
 

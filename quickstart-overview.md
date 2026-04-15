@@ -41,7 +41,7 @@ Install the Convert Fullstack SDK for your platform. See the per-SDK quickstarts
 | SDK | Installation | Quickstart |
 |-----|-------------|------------|
 | JavaScript / TypeScript | `npm install @convertcom/js-sdk` | [JavaScript Quickstart](https://github.com/convertcom/php-sdk/wiki/javascript-quickstart) |
-| PHP 8.2+ | `composer require convertcom/convertcom-php-sdk` | [PHP Quickstart](https://github.com/convertcom/php-sdk/wiki/php-quickstart) |
+| PHP 8.2+ | `composer require convertcom/php-sdk` | [PHP Quickstart](https://github.com/convertcom/php-sdk/wiki/php-quickstart) |
 
 ## Step 4: Initialize, Create Context, and Run an Experiment
 

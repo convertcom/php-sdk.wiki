@@ -8,11 +8,7 @@ A copy-paste-ready guide to get the Convert PHP SDK running in under 5 minutes.
 composer require convertcom/php-sdk
 ```
 
-You also need a PSR-18 HTTP client (e.g., Guzzle):
-
-```bash
-composer require guzzlehttp/guzzle
-```
+The install includes Guzzle as the default PSR-18 HTTP client — no extra install is needed. To swap in a different client, see [Installation → Swapping the PSR-18 Client](Installation#swapping-the-psr-18-client).
 
 ## 2. Full Working Example
 
