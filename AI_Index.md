@@ -6,7 +6,7 @@ This index helps AI agents find the right documentation page without reading the
 
 This wiki contains two types of pages:
 
-- **Shared docs** (lowercase-hyphenated filenames) — Synced from the [backend wiki](https://github.com/nickolasgamba/convert-backend/wiki). These cover cross-SDK concepts and are identical across JS and PHP SDKs. Canonical source: `../backend.wiki/`.
+- **Shared docs** (lowercase-hyphenated filenames) — Synced from the canonical source in the backend repo at `backend/public/js/tracking/full-stack-docs/` (`concepts/` and `guides/` subdirs). These cover cross-SDK concepts and are identical across the JS and PHP SDK wikis. Do not edit them here — edits will be overwritten on the next sync.
 - **PHP-specific docs** (CamelCase filenames) — Written for this SDK only: quickstart, installation, configuration, return types, code examples, segments manager, testing.
 
 ## Getting Started
