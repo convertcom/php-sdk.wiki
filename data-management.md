@@ -20,17 +20,17 @@ How does the SDK manage this central pool of information?
 
 ## What is `DataManager`? The Project's Librarian
 
-Meet the `DataManager`! Think of it as the **central librarian or database interface** for your Convert SDK project. It's responsible for holding and managing *all* the essential information.
+Meet the `DataManager`! Think of it as the **central librarian or database interface** for your Convert SDK project. It's responsible for holding and managing _all_ the essential information.
 
 Its key responsibilities are:
 
-*   **The Bookshelf (Project Configuration):** It holds the entire configuration downloaded from Convert (or provided by you), including details about all your experiences, features, audiences, goals, etc.
-*   **The Index Cards (Visitor State):** It keeps track of visitor-specific information, most importantly:
-    *   Which variation a visitor has been assigned to for each experience (bucketing decisions).
-    *   Any relevant visitor segments or properties.
-*   **Fetching New Books (Data Retrieval):** It works with the [ApiManager](https://github.com/convertcom/php-sdk/wiki/api-communication) to fetch the latest project configuration from Convert's servers.
-*   **Checking Books Out (Providing Data):** It offers methods for other managers to look up specific pieces of information (e.g., "get me the details for the 'headline-test' experience" or "find the goal with ID '12345'").
-*   **Using a Filing System (Data Persistence):** It can optionally use a `DataStoreManager` (which you can configure) to save and retrieve visitor bucketing information so that decisions persist across sessions or requests.
+- **The Bookshelf (Project Configuration):** It holds the entire configuration downloaded from Convert (or provided by you), including details about all your experiences, features, audiences, goals, etc.
+- **The Index Cards (Visitor State):** It keeps track of visitor-specific information, most importantly:
+  - Which variation a visitor has been assigned to for each experience (bucketing decisions).
+  - Any relevant visitor segments or properties.
+- **Fetching New Books (Data Retrieval):** It works with the [ApiManager](https://github.com/convertcom/php-sdk/wiki/api-communication) to fetch the latest project configuration from Convert's servers.
+- **Checking Books Out (Providing Data):** It offers methods for other managers to look up specific pieces of information (e.g., "get me the details for the 'headline-test' experience" or "find the goal with ID '12345'").
+- **Using a Filing System (Data Persistence):** It can optionally use a `DataStoreManager` (which you can configure) to save and retrieve visitor bucketing information so that decisions persist across sessions or requests.
 
 In short, `DataManager` is the single source of truth within the SDK for both the overall project setup and the state of individual visitors.
 
@@ -50,8 +50,8 @@ Similarly, when the FeatureManager needs to know if a feature is enabled, it ask
 
 Even fetching basic information relies on the `DataManager`. For example, inside the ExperienceManager:
 
-*   To get details of one experience, the ExperienceManager asks the DataManager to find the entity named by a given key in the `'experiences'` list, using a method like `getEntity(key, 'experiences')`.
-*   To get a list of all experiences, it asks the DataManager for the entire list of `'experiences'`, using a method like `getEntitiesList('experiences')`.
+- To get details of one experience, the ExperienceManager asks the DataManager to find the entity named by a given key in the `'experiences'` list, using a method like `getEntity(key, 'experiences')`.
+- To get a list of all experiences, it asks the DataManager for the entire list of `'experiences'`, using a method like `getEntitiesList('experiences')`.
 
 The `ExperienceManager` doesn't store the experience data itself; it asks the `DataManager` for it using methods like `getEntity` and `getEntitiesList`.
 
@@ -63,20 +63,20 @@ Let's peek inside the library.
 
 **1. Storing Project Configuration:**
 
-*   When the SDK initializes ([Core](https://github.com/convertcom/php-sdk/wiki/architecture-overview)), the [ApiManager](https://github.com/convertcom/php-sdk/wiki/api-communication) fetches the configuration data (a large JSON object) from Convert's servers (if using an `sdkKey`).
-*   This data is passed to the `DataManager` and stored internally.
-*   The `DataManager` provides helper methods to navigate this large structure efficiently:
-    *   `getEntitiesList('experiences')`: Returns the array of all experience objects.
-    *   `getEntity('headline-test', 'experiences')`: Finds and returns the specific experience with the key 'headline-test'.
-    *   `getEntityById('100567', 'goals')`: Finds and returns the goal with the ID '100567'.
+- When the SDK initializes ([Core](https://github.com/convertcom/php-sdk/wiki/architecture-overview)), the [ApiManager](https://github.com/convertcom/php-sdk/wiki/api-communication) fetches the configuration data (a large JSON object) from Convert's servers (if using an `sdkKey`).
+- This data is passed to the `DataManager` and stored internally.
+- The `DataManager` provides helper methods to navigate this large structure efficiently:
+  - `getEntitiesList('experiences')`: Returns the array of all experience objects.
+  - `getEntity('headline-test', 'experiences')`: Finds and returns the specific experience with the key 'headline-test'.
+  - `getEntityById('100567', 'goals')`: Finds and returns the goal with the ID '100567'.
 
 **2. Storing Visitor State:**
 
-*   Decisions like "user123 gets variation-B" need to be remembered.
-*   The `DataManager` uses an internal, in-memory cache to store these decisions for the current session or request. The structure looks like: `{ 'account-project-user123': { bucketing: { 'exp1_id': 'varB_id' }, segments: {...} } }`
-*   **Persistence (Optional):** To remember decisions across page loads, visits, or HTTP requests, the `DataManager` can use a `DataStoreManager`. This is a wrapper around a data store object that *you* might provide in the SDK configuration. The underlying store could be browser cookies, localStorage, sessionStorage, Redis, Memcached, a file-based cache, or even a custom backend storage system you implement.
-    *   When `DataManager` stores a decision (using `putData`), it updates its internal cache *and* tells the `DataStoreManager` to save it persistently.
-    *   When `DataManager` needs a decision (using `getData`), it checks its internal cache first, and if not found, asks the `DataStoreManager` to retrieve it from the persistent store.
+- Decisions like "user123 gets variation-B" need to be remembered.
+- The `DataManager` uses an internal, in-memory cache to store these decisions for the current session or request. The structure looks like: `{ 'account-project-user123': { bucketing: { 'exp1_id': 'varB_id' }, segments: {...} } }`
+- **Persistence (Optional):** To remember decisions across page loads, visits, or HTTP requests, the `DataManager` can use a `DataStoreManager`. This is a wrapper around a data store object that _you_ might provide in the SDK configuration. The underlying store could be browser cookies, localStorage, sessionStorage, Redis, Memcached, a file-based cache, or even a custom backend storage system you implement.
+  - When `DataManager` stores a decision (using `putData`), it updates its internal cache _and_ tells the `DataStoreManager` to save it persistently.
+  - When `DataManager` needs a decision (using `getData`), it checks its internal cache first, and if not found, asks the `DataStoreManager` to retrieve it from the persistent store.
 
 ```mermaid
 graph LR
@@ -148,19 +148,19 @@ Let's look at simplified descriptions of the key internal operations.
 
 When the DataManager is constructed, it:
 
-*   Stores references to the managers it needs to collaborate with (RuleManager, BucketingManager, EventManager, ApiManager, LoggerManager).
-*   Initializes the internal in-memory cache for bucketed visitors.
-*   Stores the main project configuration data if provided initially.
-*   Sets up the `DataStoreManager` if a data store is configured for persistence.
+- Stores references to the managers it needs to collaborate with (RuleManager, BucketingManager, EventManager, ApiManager, LoggerManager).
+- Initializes the internal in-memory cache for bucketed visitors.
+- Stores the main project configuration data if provided initially.
+- Sets up the `DataStoreManager` if a data store is configured for persistence.
 
 **2. Accessing Project Data**
 
 The DataManager provides structured methods to access the project configuration:
 
-*   A setter/getter for the entire project configuration data, with validation.
-*   `getEntitiesList(entityType)` -- returns the full array for a given entity type (e.g., all experiences, all goals).
-*   `getEntity(key, entityType)` -- finds a single entity by its key within a given entity type.
-*   `getEntityById(id, entityType)` -- finds a single entity by its ID within a given entity type.
+- A setter/getter for the entire project configuration data, with validation.
+- `getEntitiesList(entityType)` -- returns the full array for a given entity type (e.g., all experiences, all goals).
+- `getEntity(key, entityType)` -- finds a single entity by its key within a given entity type.
+- `getEntityById(id, entityType)` -- finds a single entity by its ID within a given entity type.
 
 Internally, both `getEntity` and `getEntityById` use a shared helper that iterates through the list from `getEntitiesList` and matches on the specified field.
 
@@ -168,19 +168,113 @@ Internally, both `getEntity` and `getEntityById` use a shared helper that iterat
 
 The DataManager manages visitor-specific decisions through two core methods:
 
-*   **`putData(visitorId, newData)`** -- Merges new data with existing data for the visitor, updates the internal in-memory cache, optionally enforces a cache size limit (evicting the oldest entry when exceeded), and if a DataStoreManager is configured, persists the updated data to the external store.
-*   **`getData(visitorId)`** -- Checks the in-memory cache first, then the persistent store (if configured), and merges the results. The in-memory cache takes priority.
-*   **`getStoreKey(visitorId)`** -- Builds a unique storage key by combining the account ID, project ID, and visitor ID.
+- **`putData(visitorId, newData)`** -- Merges new data with existing data for the visitor, updates the internal in-memory cache, optionally enforces a cache size limit (evicting the oldest entry when exceeded), and if a DataStoreManager is configured, persists the updated data to the external store.
+- **`getData(visitorId)`** -- Checks the in-memory cache first, then the persistent store (if configured), and merges the results. The in-memory cache takes priority.
+- **`getStoreKey(visitorId)`** -- Builds a unique storage key by combining the account ID, project ID, and visitor ID.
 
 **4. Orchestrating Bucketing**
 
 The core `getBucketing` method coordinates the entire process:
 
-*   It delegates to an internal helper that accepts lookup by either key or ID.
-*   The helper first checks targeting rules (which also checks for cached bucketing decisions internally) via `matchRulesByField`.
-*   If a `RuleError` is returned, that error is propagated back to the caller.
-*   If the rules pass, it delegates to an internal `_retrieveBucketing` method.
-*   `_retrieveBucketing` checks whether a stored decision already exists. If so, it returns that. Otherwise, it builds variation buckets (mapping variation IDs to traffic allocations), asks the BucketingManager to pick a variation for the visitor, stores the new decision via `putData`, optionally enqueues a tracking event via the ApiManager, and returns the full `BucketedVariation` object.
+- It delegates to an internal helper that accepts lookup by either key or ID.
+- The helper first checks targeting rules (which also checks for cached bucketing decisions internally) via `matchRulesByField`.
+- If a `RuleError` is returned, that error is propagated back to the caller.
+- If the rules pass, it delegates to an internal `_retrieveBucketing` method.
+- `_retrieveBucketing` checks whether a stored decision already exists. If so, it returns that. Otherwise, it builds variation buckets (mapping variation IDs to traffic allocations), asks the BucketingManager to pick a variation for the visitor, stores the new decision via `putData`, optionally enqueues a tracking event via the ApiManager, and returns the full `BucketedVariation` object.
+
+## Audience Evaluation Cadence
+
+So far we have treated "the visitor's audience rules pass" as a single yes/no decision. In reality there are **two independent axes** that together determine whether a visitor is in an audience at any given moment:
+
+1.  **Evaluation cadence** — _when_ the rules are re-checked. Controlled by the audience's `type` field.
+2.  **Input source** — _where the data behind each rule comes from_ (live page state vs cached visitor state). Controlled per rule type.
+
+Conflating the two is the single most common source of audience-behavior surprises. The rest of this section unpacks each axis and how the `DataManager` uses them.
+
+### The Three Audience Types (Authoring Model)
+
+The backend audience schema (`AudienceTypeEnum`, and the [Convert Management API docs](https://api.convert.com/doc/v2/#tag/Audiences)) defines three audience types:
+
+| Type           | URL rules allowed | When rules are evaluated                                  | What happens once matched                                                                                                           |
+| -------------- | ----------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `permanent`    | No                | Only at the first bucketing check for this experience     | Visitor stays matched for the lifetime of the experience, even if underlying conditions change                                      |
+| `transient`    | No                | On every bucketing check (every pageview, every re-check) | Visitor can un-match on the next check — membership is recomputed each time                                                         |
+| `segmentation` | **Yes**           | On every check, **until the first match**                 | Visitor is tagged into the corresponding segment; segment membership then persists across sessions (subject to storage — see below) |
+
+`segmentation` is the only type that allows URL-based rules in its condition set, because the first URL match is what locks the visitor into the segment. The V2 API enforces this via two discriminated sub-schemas (`AudienceWithUrlMatching` for `segmentation`, `AudienceWithoutUrlMatching` for the other two).
+
+### How the Three Types Surface in the Serving Config
+
+The SDK does **not** see all three types as audiences. The serving config's `ConfigAudienceTypes` enum declares only two values:
+
+That is because `segmentation` audiences are resolved server-side into a separate entity — `ConfigSegment` (see [Data Model](https://github.com/convertcom/php-sdk/wiki/data-model) → "ConfigSegment"). A single authored `segmentation` audience becomes:
+
+- A `ConfigSegment` entry, whose rules are evaluated to decide segment membership.
+- An `in_segment` rule inside any audience or experience that previously referenced it, so the SDK still has a way to ask "is this visitor tagged into segment X?".
+
+Segment membership persistence in Fullstack projects depends entirely on the [DataStore](https://github.com/convertcom/php-sdk/wiki/persistent-datastore) — without one, segments are recomputed from scratch each request, same as any other visitor state.
+
+### The Cadence Filter in DataManager
+
+When `getBucketing` invokes `matchRulesByField`, the DataManager filters the audience list before handing it to the `RuleManager`:
+
+The rule is simple:
+
+- **Visitor already bucketed into this experience AND audience is `permanent`** → skip that audience. Its first-match decision stands.
+- **Everything else** (`transient` audiences, or `permanent` audiences on a not-yet-bucketed visitor) → evaluate its rules again now.
+
+Permanent audiences are therefore "decided once, frozen forever" from the SDK's point of view. Transient audiences are "decided every time." Nothing else in the engine distinguishes them.
+
+### The Input-Source Axis (Live vs Persisted)
+
+Independently from cadence, each **rule type** reads its comparison value from one of two places:
+
+- **Live** — read fresh from the current page / request / DOM at the exact moment the rule is evaluated. Changes between pageviews.
+- **Persisted** — read from cached visitor state (cookies, in-memory visitor object, server-side store). Carries its own TTL and may span sessions.
+
+The headline groupings:
+
+| Input source  | Example rule types                                                                                                                                                                                                                                                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Live**      | `url`, `url_with_query`, `query_string`, `query_param`, `fragment`, `hostname`, `protocol`, `element_visible`, `element_contains_text`, `cookie` (reads `document.cookie`), `screen_size`, time rules (`day_of_week`, `hour_of_day`, …), `js_condition`                                                                                                                         |
+| **Persisted** | `source_name`, `medium`, `keyword`, `campaign` (REFERRAL cookie, 6-month TTL), UTM vars, `country`/`region`/`city`/`continent`/`zip_code` (cached on visitor object), `visitor_type`, `visits_count`, `pages_count`, `sessions_count`, `visitor_goals_count`, `in_experience`, `in_variation`, `in_segment`, `browser`, `os`, `browser_language`, `custom_variable`, `page_tag` |
+
+"Persisted" does not mean permanent — each persisted input has its own TTL and mutation rules. Geo can change if the cache expires or the visitor's IP changes; `visitor_type` flips from NEW to RETURNING at some point; bucketing membership can appear mid-session as other audiences match.
+
+### Why the Axes Matter: The Common Misconception Trap
+
+A concrete support case that illustrates this clearly:
+
+> Customer sets up a **Transient** audience with a single rule: `source_name contains "facebook"`. They expect the audience to drop the visitor the moment they navigate to a page without `utm_source=facebook` in the URL.
+
+What the customer sees: the visitor stays matched even after navigating away. It _looks like_ Transient was ignored, or like it's caching audience membership.
+
+What is actually happening:
+
+1.  Transient cadence _is_ working correctly — `data-manager.ts` does not skip this audience at the second pageview. The rule is re-evaluated.
+2.  But the rule's _input_ is persisted. `source_name` reads `visitor.source`, which is backed by the `_conv_r` REFERRAL cookie. That cookie remembers "this visitor came from Facebook" for up to 6 months by design, for attribution purposes (analytics, cross-session campaigns, integrations).
+3.  So the rule evaluates against `"facebook"` on every pageview — and matches every time — regardless of the current URL.
+
+This is not a bug; it is the two axes meeting at a point where the customer's mental model expected them to be the same. The correct primitive for "re-check the live URL on every pageview" is one of the URL-based rule types: `query_string` or `query_param`. Those are Live inputs and will drop the visitor immediately once `utm_source=facebook` disappears from the URL.
+
+### Why Transient + Persisted Is a Legitimate, Load-Bearing Combination
+
+It is tempting to "fix" this by making `source_name` (and other persisted inputs) read live URL data when evaluated inside a Transient audience. That change would silently strip capability from a broad class of existing use cases, because Transient + Persisted is **how customers tap into the update cadence of persisted values**:
+
+- **Bucketing transitions** — `in_experience` / `in_variation` become true mid-session when another audience matches. Transient re-evaluation picks them up on the next pageview; Permanent would lock them out of this experience forever.
+- **New → Returning** — `visitor_type` flips at some point in time. Transient catches the transition; Permanent freezes the NEW label.
+- **Custom variables / integration variables** — set by external scripts (CRM sync, login state, loyalty tier, cart-value thresholds). Transient re-reads the latest value.
+- **Geo drift** — cache expiry, travel, VPN changes. Transient tracks the current value.
+- **Attributed-visitor campaigns** — `source_name` / `campaign` across sessions is exactly how customers target "Facebook-attributed visitors" for the full attribution window, not just the landing session. Making this read live URL would break those campaigns.
+
+### Design Guarantee (Non-Goal)
+
+The separation of cadence from input source is intentional and stable. In particular:
+
+- **The engine will not silently change the input source of a rule based on the audience type that contains it.** A rule that reads persisted state inside a Permanent audience reads the same persisted state inside a Transient audience.
+- **Any change here is a data-integrity change, not a UX change.** Every currently-running Transient audience using `source_name`, `medium`, `campaign`, `keyword`, `in_experience`, `visitor_type`, geo rules, etc. would silently re-bucket its visitors, retroactively polluting in-flight experiment reports. This platform has served this behavior consistently for ~10 years; changes of this kind require product-level review, not patching.
+
+Customer-education and authoring-UX problems (e.g. a transient audience combined with a persisted-input rule expecting live behavior) are resolved at the authoring layer — clearer tooltips in the audience builder, rule-picker grouping by input source, or suggesting the Live primitive (`query_string`/`query_param`) when a Transient audience is built around a Persisted traffic-source rule. None of those require changing the engine.
 
 ## Conclusion
 
@@ -192,7 +286,7 @@ You've learned:
 2.  That `DataManager` stores both project-wide configuration and visitor-specific state.
 3.  How it uses an internal cache and optionally a persistent data store (via `DataStoreManager`) to remember visitor bucketing decisions.
 4.  That it orchestrates the bucketing process by coordinating with the [RuleManager](https://github.com/convertcom/php-sdk/wiki/rule-evaluation) and [BucketingManager](https://github.com/convertcom/php-sdk/wiki/bucketing-algorithm).
-5.  That you typically interact with it *indirectly* through other managers like [ExperienceManager](https://github.com/convertcom/php-sdk/wiki/experiences-and-variations) and [FeatureManager](https://github.com/convertcom/php-sdk/wiki/feature-flags).
+5.  That you typically interact with it _indirectly_ through other managers like [ExperienceManager](https://github.com/convertcom/php-sdk/wiki/experiences-and-variations) and [FeatureManager](https://github.com/convertcom/php-sdk/wiki/feature-flags).
 
 We saw that when rules pass, the `DataManager` relies on the [BucketingManager](https://github.com/convertcom/php-sdk/wiki/bucketing-algorithm) to perform the crucial step of actually assigning a visitor to a specific variation based on traffic percentages. How does that mathematical assignment work?
 

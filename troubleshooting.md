@@ -6,13 +6,13 @@
 
 - **Cause (JS):** Incorrect `sdkKey` or network issues
 - **Cause (PHP):** Incorrect `sdkKey`, network issues, or no PSR-18 HTTP client installed
-- **Solution:** Verify the `sdkKey` and ensure network connectivity. If using an authenticated key, ensure `sdkKeySecret` is also provided. **(PHP only)** Guzzle is bundled by default on a stock `composer require convertcom/php-sdk` install — this symptom only appears if the install was customized to exclude every PSR-18 client. Reinstall Guzzle (`composer require guzzlehttp/guzzle`) or install any other PSR-18 compatible client.
+- **Solution:** Verify the `sdkKey` and ensure network connectivity. If using an authenticated key, ensure `sdkKeySecret` is also provided. **(PHP only)** Install a PSR-18 HTTP client (e.g., `composer require guzzlehttp/guzzle`).
 
 ### No PSR-18 HTTP Client Found (PHP only)
 
-- **Cause:** `php-http/discovery` cannot find a PSR-18 HTTP client implementation. This cannot occur on a stock `composer require convertcom/php-sdk` install (Guzzle is bundled by default); it surfaces only if the install was customized to exclude every PSR-18 client.
+- **Cause:** `php-http/discovery` cannot find a PSR-18 HTTP client implementation
 - **Error message:** `No PSR-18 HTTP client found. Install one (e.g., guzzlehttp/guzzle ^7) or pass an explicit httpClient.`
-- **Solution:** Reinstall Guzzle (`composer require guzzlehttp/guzzle`) or install any other PSR-18 compatible client.
+- **Solution:** Install one: `composer require guzzlehttp/guzzle` or any other PSR-18 compatible client.
 
 ### User Context Creation Failed
 

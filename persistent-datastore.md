@@ -110,4 +110,4 @@ Without a DataStore, bucketing decisions live only in memory. With a DataStore, 
 
 In PHP, the default in-memory `ArrayCache` is replaced on each request, so bucketing is recalculated every time. Swapping in a persistent PSR-16 cache (Redis, Memcached, etc.) makes the first request calculate and store the decision, while subsequent requests for the same visitor read it from the cache and skip the computation.
 
-See the SDK configuration options ([JS](https://github.com/convertcom/php-sdk/wiki/javascript-configuration) | [PHP](https://github.com/convertcom/php-sdk/wiki/php-configuration)) for the full list of initialization parameters, and the [visitor context guide](https://github.com/convertcom/php-sdk/wiki/visitor-context) for details on creating and managing visitor contexts.
+See the SDK configuration options ([JS](https://github.com/convertcom/javascript-sdk/wiki/Configuration) | [PHP](https://github.com/convertcom/php-sdk/wiki/Configuration)) for the full list of initialization parameters, and the [visitor context guide](https://github.com/convertcom/php-sdk/wiki/visitor-context) for details on creating and managing visitor contexts.

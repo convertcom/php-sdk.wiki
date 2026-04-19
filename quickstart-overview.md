@@ -40,8 +40,8 @@ Install the Convert Fullstack SDK for your platform. See the per-SDK quickstarts
 
 | SDK | Installation | Quickstart |
 |-----|-------------|------------|
-| JavaScript / TypeScript | `npm install @convertcom/js-sdk` | [JavaScript Quickstart](https://github.com/convertcom/php-sdk/wiki/javascript-quickstart) |
-| PHP 8.2+ | `composer require convertcom/php-sdk` | [PHP Quickstart](https://github.com/convertcom/php-sdk/wiki/php-quickstart) |
+| JavaScript / TypeScript | `npm install @convertcom/js-sdk` | [JavaScript Quickstart](https://github.com/convertcom/javascript-sdk/wiki/Quickstart) |
+| PHP 8.2+ | `composer require convertcom/convertcom-php-sdk` | [PHP Quickstart](https://github.com/convertcom/php-sdk/wiki/Quickstart) |
 
 ## Step 4: Initialize, Create Context, and Run an Experiment
 
@@ -69,8 +69,8 @@ For a deeper explanation of the SDK lifecycle (initialization, bucketing, featur
 
 ## Per-SDK Quickstarts
 
-- [JavaScript SDK Quickstart](https://github.com/convertcom/php-sdk/wiki/javascript-quickstart) — Node.js, browser, and bundler setup
-- [PHP SDK Quickstart](https://github.com/convertcom/php-sdk/wiki/php-quickstart) — Composer installation with PSR-18 HTTP client
+- [JavaScript SDK Quickstart](https://github.com/convertcom/javascript-sdk/wiki/Quickstart) — Node.js, browser, and bundler setup
+- [PHP SDK Quickstart](https://github.com/convertcom/php-sdk/wiki/Quickstart) — Composer installation with PSR-18 HTTP client
 
 ## Next Steps
 
