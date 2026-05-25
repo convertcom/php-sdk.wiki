@@ -53,7 +53,7 @@ Every Convert Fullstack SDK follows the same three-step pattern:
 
 The per-SDK quickstarts contain the actual code for each language. The core flow is identical across all SDKs — only the syntax differs.
 
-![SDK initialization, context creation, and experience run flow](images/sdk-initialization-flow.png)
+![SDK initialization, context creation, and experience run flow](images/sdk-initialization-flow-php.png)
 
 ## Step 5: Track a Conversion
 
