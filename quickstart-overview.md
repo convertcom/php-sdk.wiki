@@ -24,7 +24,7 @@ Within your project, set up at least one experience (A/B test or feature rollout
 
 All entities in a Fullstack project (experiences, variations, goals, audiences, rules) must have a unique `key` string.
 
-> See screenshot: `create-fullstack-project.png`
+![Creating a Fullstack project in the Convert UI](images/create-fullstack-project.png)
 
 ## Step 2: Get Your SDK Key
 
@@ -32,7 +32,7 @@ Navigate to **Project Settings** in your Fullstack project. Copy the **SDK Key**
 
 If your project uses an **authenticated SDK Key**, you will also need the **SDK Key Secret**.
 
-> See screenshot: `project-settings-sdk-key.png`
+![Where to find the SDK Key in Project Settings](images/project-settings-sdk-key.png)
 
 ## Step 3: Install the SDK
 
@@ -53,7 +53,7 @@ Every Convert Fullstack SDK follows the same three-step pattern:
 
 The per-SDK quickstarts contain the actual code for each language. The core flow is identical across all SDKs — only the syntax differs.
 
-> See screenshot: `sdk-initialization-flow.png`
+![SDK initialization, context creation, and experience run flow](images/sdk-initialization-flow.png)
 
 ## Step 5: Track a Conversion
 
@@ -61,7 +61,7 @@ Once the visitor completes a meaningful action (sign-up, purchase, page view), t
 
 Conversion events are batched and sent to Convert's servers, where they appear in your experience reports. Revenue values and custom properties can be attached depending on the goal type.
 
-> See screenshot: `goal-tracking-dashboard.png`
+![Goal conversions appearing in the experience reporting dashboard](images/goal-tracking-dashboard.png)
 
 ## What Happens Under the Hood
 
