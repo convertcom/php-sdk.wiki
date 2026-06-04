@@ -42,6 +42,7 @@ Install the Convert Fullstack SDK for your platform. See the per-SDK quickstarts
 |-----|-------------|------------|
 | JavaScript / TypeScript | `npm install @convertcom/js-sdk` | [JavaScript Quickstart](https://github.com/convertcom/javascript-sdk/wiki/Quickstart) |
 | PHP 8.2+ | `composer require convertcom/convertcom-php-sdk` | [PHP Quickstart](https://github.com/convertcom/php-sdk/wiki/Quickstart) |
+| Kotlin / Java (minSdk 24) | `implementation("com.convert:sdk-android:+")` | [Android Quickstart](https://github.com/convertcom/android-sdk/wiki/Quickstart) |
 
 ## Step 4: Initialize, Create Context, and Run an Experiment
 
@@ -71,6 +72,7 @@ For a deeper explanation of the SDK lifecycle (initialization, bucketing, featur
 
 - [JavaScript SDK Quickstart](https://github.com/convertcom/javascript-sdk/wiki/Quickstart) — Node.js, browser, and bundler setup
 - [PHP SDK Quickstart](https://github.com/convertcom/php-sdk/wiki/Quickstart) — Composer installation with PSR-18 HTTP client
+- [Android SDK Quickstart](https://github.com/convertcom/android-sdk/wiki/Quickstart) — Gradle installation, builder init, first experiment
 
 ## Next Steps
 

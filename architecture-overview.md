@@ -96,14 +96,14 @@ sequenceDiagram
 
 While the architecture is identical across SDKs, there are platform-specific adaptations:
 
-| Aspect | JavaScript SDK | PHP SDK |
-|--------|---------------|---------|
-| **Initialization** | `new ConvertSDK(config)` — async, use `onReady()` Promise | `ConvertSDK::create($config)` — synchronous, returns ready instance |
-| **Config Refresh** | `setTimeout` for periodic background re-fetch | PSR-16 cache TTL handles staleness |
-| **HTTP Client** | Built-in fetch/XMLHttpRequest | PSR-18 HTTP client (auto-discovered) |
-| **Event Queue Flush** | Timer-based batching | `register_shutdown_function` (auto-flush on script end) |
-| **Data Persistence** | Optional custom DataStore interface | PSR-16 cache (dual-purpose: config + visitor data) |
-| **Logging** | Built-in LogManager | PSR-3 logger integration |
+| Aspect | JavaScript SDK | PHP SDK | Android SDK |
+|--------|---------------|---------|-------------|
+| **Initialization** | `new ConvertSDK(config)` — async, use `onReady()` Promise | `ConvertSDK::create($config)` — synchronous, returns ready instance | `ConvertSDK.builder(context)…build()` — async, use `onReady { }` callback |
+| **Config Refresh** | `setTimeout` for periodic background re-fetch | PSR-16 cache TTL handles staleness | `dataRefreshInterval` timer re-fetches while the app is in the foreground; last-good config cached on disk |
+| **HTTP Client** | Built-in fetch/XMLHttpRequest | PSR-18 HTTP client (auto-discovered) | OkHttp |
+| **Event Queue Flush** | Timer-based batching | `register_shutdown_function` (auto-flush on script end) | Timer-based batching in the foreground; flush on app background, WorkManager retry for offline events |
+| **Data Persistence** | Optional custom DataStore interface | PSR-16 cache (dual-purpose: config + visitor data) | Built-in: `SharedPreferences` (visitor + sticky state) and app-private files (config cache, offline event queue) |
+| **Logging** | Built-in LogManager | PSR-3 logger integration | Built-in logger with `logLevel(LogLevel)` builder option |
 
 ## Next Steps
 

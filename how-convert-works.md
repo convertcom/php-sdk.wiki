@@ -59,8 +59,9 @@ Other experience types and change types exist in the broader Convert platform (f
 |-----|----------|-------------|
 | [JavaScript SDK](https://github.com/convertcom/javascript-sdk) | JavaScript / TypeScript | `npm install @convertcom/js-sdk` or `yarn add @convertcom/js-sdk` |
 | [PHP SDK](https://github.com/convertcom/php-sdk) | PHP 8.2+ | `composer require convertcom/convertcom-php-sdk` |
+| [Android SDK](https://github.com/convertcom/android-sdk) | Kotlin / Java (minSdk 24) | `implementation("com.convert:sdk-android:+")` from Maven Central |
 
-All Convert Fullstack SDKs share the same architecture, bucketing algorithm (MurmurHash3), and data model. A visitor bucketed into Variation B by the JavaScript SDK will also be bucketed into Variation B by the PHP SDK for the same experience — cross-SDK determinism is guaranteed.
+All Convert Fullstack SDKs share the same architecture, bucketing algorithm (MurmurHash3), and data model. A visitor bucketed into Variation B by the JavaScript SDK will also be bucketed into Variation B by the PHP or Android SDK for the same experience — cross-SDK determinism is guaranteed.
 
 ## Next Steps
 

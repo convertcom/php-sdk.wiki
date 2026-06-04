@@ -6,9 +6,11 @@ A persistent DataStore solves this by saving bucketing decisions to durable stor
 
 Persistence also enables cross-request conversion attribution in PHP. For example, a visitor bucketed on page 1 can have a purchase tracked on page 3 and the SDK will correctly link the conversion to the original variation.
 
+> **Android:** the Android SDK persists sticky bucketing decisions and visitor state automatically in app-private storage (`SharedPreferences` plus on-disk config/event files) — there is no DataStore interface to implement. The rest of this guide applies to the JavaScript and PHP SDKs.
+
 ## The DataStore Interface
 
-Both SDKs expect a DataStore with two methods:
+The JavaScript and PHP SDKs expect a DataStore with two methods:
 
 | Method | Signature | Description |
 |--------|-----------|-------------|

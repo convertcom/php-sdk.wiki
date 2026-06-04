@@ -137,13 +137,13 @@ The `releaseQueue` method:
 
 ## Platform-Specific Differences
 
-| Aspect | Browser / Node.js (JS SDK) | Server-side (PHP SDK) |
-|---|---|---|
-| **Queue flush trigger (non-full batch)** | A timer (`setTimeout`) starts when the first event is enqueued. If the release interval (default: 10 seconds) elapses before the batch fills, the queue is flushed automatically. | No timers. A shutdown handler (`register_shutdown_function`) flushes all remaining events when the request ends. Under PHP-FPM, `fastcgi_finish_request()` sends the HTTP response to the client first, so flushing adds no user-visible latency. |
-| **Release interval** | Configurable (default: 10,000 ms). The timer is started/stopped as events are enqueued and flushed. | Not applicable. Events accumulate during a single request and are sent in one batch at the very end. |
-| **HTTP client** | Built-in `HttpClient` utility (uses `fetch`, `XMLHttpRequest`, or equivalent). In browsers, may use `navigator.sendBeacon()` for reliability when the user navigates away. | PSR-18 compatible HTTP client, auto-discovered via `php-http/discovery` or provided via dependency injection. |
-| **Retry logic** | Basic error handling with logging. Retry/backoff logic is a potential future enhancement. | Automatic retries on 5xx/network errors: up to 2 retries with backoff delays of 100ms and 300ms. Does NOT retry on 4xx client errors. |
-| **Timer management** | `startQueue()` and `stopQueue()` methods manage the release interval timer. | No timer management methods — unnecessary in a request-scoped execution model. |
+| Aspect | Browser / Node.js (JS SDK) | Server-side (PHP SDK) | Mobile (Android SDK) |
+|---|---|---|---|
+| **Queue flush trigger (non-full batch)** | A timer (`setTimeout`) starts when the first event is enqueued. If the release interval (default: 10 seconds) elapses before the batch fills, the queue is flushed automatically. | No timers. A shutdown handler (`register_shutdown_function`) flushes all remaining events when the request ends. Under PHP-FPM, `fastcgi_finish_request()` sends the HTTP response to the client first, so flushing adds no user-visible latency. | A batch timer flushes while the app is in the foreground. Going to the background triggers an immediate flush; whatever survives is persisted to disk and handed to a WorkManager job that ships it when a network is available. |
+| **Release interval** | Configurable (default: 10,000 ms). The timer is started/stopped as events are enqueued and flushed. | Not applicable. Events accumulate during a single request and are sent in one batch at the very end. | Configurable via the `releaseInterval(millis)` builder option. |
+| **HTTP client** | Built-in `HttpClient` utility (uses `fetch`, `XMLHttpRequest`, or equivalent). In browsers, may use `navigator.sendBeacon()` for reliability when the user navigates away. | PSR-18 compatible HTTP client, auto-discovered via `php-http/discovery` or provided via dependency injection. | OkHttp. |
+| **Retry logic** | Basic error handling with logging. Retry/backoff logic is a potential future enhancement. | Automatic retries on 5xx/network errors: up to 2 retries with backoff delays of 100ms and 300ms. Does NOT retry on 4xx client errors. | Failed flushes persist to a durable on-disk queue and reschedule via WorkManager with exponential backoff (10 s base, doubling, capped) — surviving app-kill and reboot. A connectivity callback drains the queue as soon as the network returns. |
+| **Timer management** | `startQueue()` and `stopQueue()` methods manage the release interval timer. | No timer management methods — unnecessary in a request-scoped execution model. | Lifecycle-driven — foreground/background observers manage batching automatically; no manual start/stop. |
 
 ## Conclusion
 

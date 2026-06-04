@@ -207,6 +207,15 @@ The backend audience schema (`AudienceTypeEnum`, and the [Convert Management API
 
 The SDK does **not** see all three types as audiences. The serving config's `ConfigAudienceTypes` enum declares only two values:
 
+```php PHP
+// OpenAPI\Client\Model\ConfigAudienceTypes
+class ConfigAudienceTypes
+{
+    public const PERMANENT = 'permanent';
+    public const TRANSIENT = 'transient';
+}
+```
+
 That is because `segmentation` audiences are resolved server-side into a separate entity — `ConfigSegment` (see [Data Model](https://github.com/convertcom/php-sdk/wiki/data-model) → "ConfigSegment"). A single authored `segmentation` audience becomes:
 
 - A `ConfigSegment` entry, whose rules are evaluated to decide segment membership.
@@ -217,6 +226,14 @@ Segment membership persistence in Fullstack projects depends entirely on the [Da
 ### The Cadence Filter in DataManager
 
 When `getBucketing` invokes `matchRulesByField`, the DataManager filters the audience list before handing it to the `RuleManager`:
+
+```php PHP
+// ConvertSdk\Data -> DataManager
+$audiencesToCheck = array_filter(
+    $audiences,
+    fn ($audience) => !($isBucketed && $audience['type'] === ConfigAudienceTypes::PERMANENT)
+);
+```
 
 The rule is simple:
 

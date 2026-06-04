@@ -6,6 +6,7 @@
 
 - **Cause (JS):** Incorrect `sdkKey` or network issues
 - **Cause (PHP):** Incorrect `sdkKey`, network issues, or no PSR-18 HTTP client installed
+- **Cause (Android):** Incorrect `sdkKey` or network issues — on a failed config fetch the SDK loads the last cached config from app-private storage; with no cache, decision methods return `null` until the next successful fetch
 - **Solution:** Verify the `sdkKey` and ensure network connectivity. If using an authenticated key, ensure `sdkKeySecret` is also provided. **(PHP only)** Install a PSR-18 HTTP client (e.g., `composer require guzzlehttp/guzzle`).
 
 ### No PSR-18 HTTP Client Found (PHP only)
@@ -20,6 +21,7 @@
 - **Cause (PHP):** Missing or empty `visitorId`, or SDK not initialized
 - **Solution (JS):** Ensure a valid, non-empty `userId` string is provided to `createContext()`.
 - **Solution (PHP):** Ensure a valid, non-empty `visitorId` string is provided to `createContext()`. Check that `isReady()` returns `true` before creating contexts.
+- **Solution (Android):** `createContext()` with no arguments auto-generates and persists a UUID visitor id. Decision calls made before the SDK is ready return `null` (never throw) — gate them behind `onReady { }`.
 
 ### Experience Not Found
 
@@ -44,6 +46,7 @@
 - **Cause:** Tracking is disabled, events are still queued, or the SDK key is invalid
 - **Solution (JS):** Ensure `network.tracking` is not `false` in the config. Call `releaseQueues()` to flush pending events. Verify the SDK key. Check that `enableTracking` is not `false` in method attributes.
 - **Solution (PHP):** Ensure `network.tracking` is not `false` in the config. Call `releaseQueues()` or `flush()` to send pending events. Verify the SDK key. The shutdown handler should flush automatically in PHP-FPM, but in CLI scripts you may need to call `flush()` explicitly.
+- **Solution (Android):** Check that tracking wasn't disabled via `trackingEnabled(false)` at build time, `setTrackingEnabled(false)` at runtime, or `enableTracking = false` on the call. Offline events are queued durably and ship when connectivity returns — declare `ACCESS_NETWORK_STATE` so the SDK can flush immediately on reconnect.
 
 ### Config Validation Failed (PHP only)
 
