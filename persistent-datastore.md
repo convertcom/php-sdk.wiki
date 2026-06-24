@@ -6,11 +6,11 @@ A persistent DataStore solves this by saving bucketing decisions to durable stor
 
 Persistence also enables cross-request conversion attribution in PHP. For example, a visitor bucketed on page 1 can have a purchase tracked on page 3 and the SDK will correctly link the conversion to the original variation.
 
-> **Android:** the Android SDK persists sticky bucketing decisions and visitor state automatically in app-private storage (`SharedPreferences` plus on-disk config/event files) — there is no DataStore interface to implement. The rest of this guide applies to the JavaScript and PHP SDKs.
+> **Android:** the Android SDK persists sticky bucketing decisions and visitor state automatically in app-private storage (`SharedPreferences` plus on-disk config/event files) — there is no DataStore interface to implement. The rest of this guide applies to the JavaScript, PHP, and Ruby SDKs.
 
 ## The DataStore Interface
 
-The JavaScript and PHP SDKs expect a DataStore with two methods:
+The JavaScript, PHP, and Ruby SDKs expect a DataStore with two methods:
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
@@ -20,6 +20,10 @@ The JavaScript and PHP SDKs expect a DataStore with two methods:
 In the JavaScript SDK, you pass any object implementing these two methods via the `dataStore` configuration option.
 
 In the PHP SDK, the DataStore defaults to the PSR-16 `CacheInterface` provided via the `cache` option. This cache serves a dual purpose: it stores both the fetched project configuration (with a TTL controlled by `dataRefreshInterval`) and visitor bucketing data. You can optionally pass a separate `dataStore` to decouple visitor data from config caching.
+
+In the Ruby SDK, pass any object responding to `get(key)` / `set(key, value)` via the `store:` seam on `ConvertSdk.create`. The default is an in-process `MemoryStore`; a production-ready `ConvertSdk::Stores::RedisStore` ships in the box for sharing state across a Puma cluster, a Sidekiq fleet, or Lambda invocations.
+
+In the Python SDK, pass any object satisfying the `@runtime_checkable` `DataStore` Protocol via the `data_store` field on `SDKConfig`. The Protocol is slightly richer — **four** duck-typed methods: `get(key)`, `set(key, value, ttl=None)`, `has(key)`, and `delete(key)`. The default is the in-process `InMemoryDataStore`; no Redis store ships in the box, so for sharing state across a gunicorn/uvicorn fleet, Celery workers, or Lambda invocations you supply your own Redis- or DB-backed implementation of the Protocol.
 
 ## Implementing a Custom DataStore
 

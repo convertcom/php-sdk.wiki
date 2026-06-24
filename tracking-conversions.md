@@ -50,7 +50,7 @@ $context->trackConversion('goal-key', new ConversionAttributes(
 | `productsCount` | number | Order quantity |
 | `transactionId` | string or number | Unique transaction identifier |
 
-The PHP SDK also supports `customDimension1` through `customDimension5` for additional custom data.
+The PHP, Ruby, and iOS SDKs also support `customDimension1` through `customDimension5` (`custom_dimension_1` … `custom_dimension_5` in Ruby) for additional custom data.
 
 ## Revenue Tracking
 

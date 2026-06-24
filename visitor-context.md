@@ -81,6 +81,10 @@ $variation = $context->runExperience('experience-key', new BucketingAttributes([
 ]));
 ```
 
+> The Ruby SDK has no inline `updateVisitorProperties` flag — pass per-call visitor properties for matching only, and call `update_visitor_properties` (above) when you want them persisted.
+
+> The iOS SDK has no mutable visitor-property API — attributes are fixed when the context is created (immutable for its lifetime). To change them, create a new context with the new `attributes`.
+
 ## Custom Segments
 
 Custom segments represent audiences of type `segmentation`. Use `runCustomSegments` to evaluate segment rules against the current visitor context.
@@ -171,3 +175,5 @@ if ($variation !== null) {
 | entityType | EntityType / string | Yes | Same values as `getConfigEntity` above |
 
 Both methods return the matching entity object (or array in PHP), or `null` if not found.
+
+> The Ruby SDK resolves config entities by **key** only (`get_config_entity(key, entity_type)` with `entity_type` one of `:experience`, `:feature`, `:goal`); it has no by-ID variant.

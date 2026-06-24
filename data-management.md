@@ -216,6 +216,8 @@ class ConfigAudienceTypes
 }
 ```
 
+> The Ruby SDK ships no generated `ConfigAudienceTypes` type (it is stdlib-only, with no code generation) — it reads the audience `type` as the raw `"permanent"` / `"transient"` string from the serving config. The Python SDK generates typed `TypedDict` config shapes, but likewise exposes no dedicated `ConfigAudienceTypes` enum — its `ConfigAudience` `type` field is a plain string read directly from the serving config.
+
 That is because `segmentation` audiences are resolved server-side into a separate entity — `ConfigSegment` (see [Data Model](https://github.com/convertcom/php-sdk/wiki/data-model) → "ConfigSegment"). A single authored `segmentation` audience becomes:
 
 - A `ConfigSegment` entry, whose rules are evaluated to decide segment membership.
