@@ -35,6 +35,11 @@
 - [Visitor Context](https://github.com/convertcom/php-sdk/wiki/visitor-context)
 - [Persistent DataStore](https://github.com/convertcom/php-sdk/wiki/persistent-datastore)
 - [Troubleshooting](https://github.com/convertcom/php-sdk/wiki/troubleshooting)
+- [Direct Tracking Endpoint](https://github.com/convertcom/php-sdk/wiki/direct-tracking-endpoint)
+- [Server-Side Experimentation](https://github.com/convertcom/php-sdk/wiki/server-side-experimentation)
+- [From Tracking Script to SDK](https://github.com/convertcom/php-sdk/wiki/from-tracking-script-to-sdk)
+- [QA & Preview](https://github.com/convertcom/php-sdk/wiki/qa-and-preview)
+- [Mutually Exclusive Experiments](https://github.com/convertcom/php-sdk/wiki/mutual-exclusion)
 
 **Contributing**
 
