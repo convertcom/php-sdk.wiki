@@ -11,6 +11,7 @@ $sdk = ConvertSDK::create([
     'environment' => 'production',
     'dataRefreshInterval' => 300000, // config cache TTL in ms (5 minutes)
     'data' => [],                // static project configuration (alternative to sdkKey)
+    'debugToken' => null,        // QA/preview: load draft + paused experiences, bypass the config cache
     'logger' => [                 // optional logging configuration
         'logLevel' => \ConvertSdk\Enums\LogLevel::Debug,
         'customLoggers' => [$psrLogger],  // array of PSR-3 LoggerInterface instances
@@ -53,6 +54,7 @@ $sdk = ConvertSDK::create([
 | `data` | `array\|ConfigResponseData` | *Required if not providing `sdkKey`.* Provide project configuration directly. |
 | `environment` | `string` | Target environment (e.g., `'staging'`, `'production'`). |
 | `dataRefreshInterval` | `int` | Cache TTL in milliseconds. Default: `300000` (5 minutes). |
+| `debugToken` | `?string` | QA/preview debug token. Widens the config fetch to every non-archived experience and bypasses caching. Default: `null`. See [QA Debug Token](#qa-debug-token). |
 | `logger` | `array` | Logging configuration with `logLevel` and `customLoggers` keys. |
 | `cache` | `CacheInterface` | PSR-16 compatible cache. Used for config caching AND visitor data persistence. Defaults to `ArrayCache` (in-memory). |
 | `dataStore` | `object` | Custom data store for visitor data. Overrides `cache` for visitor data if provided. |
@@ -78,6 +80,48 @@ $sdk = ConvertSDK::create([
 | *(auto-discovered)* | PSR-18 | `Psr\Http\Client\ClientInterface` | Auto-discovered via `php-http/discovery` |
 
 The `cache` option serves a **dual purpose**: it stores both the fetched project configuration (with TTL) and visitor bucketing data for cross-request persistence. See [Persistent DataStore](#persistent-datastore) for details.
+
+## Rule Comparison Operators
+
+`rules.comparisonProcessor` defaults to `ConvertSdk\Utils\Comparisons`. A rule's `match_type` from the served config is dispatched to the static method of the same name on that class, so the set of methods it exposes *is* the set of operators the SDK can evaluate:
+
+`equals`, `equalsNumber`, `matches`, `less`, `lessEqual`, `contains`, `isIn`, `startsWith`, `endsWith`, `regexMatches`, `exists`, `not_exists`, `doesNotExist`
+
+All share the signature `(mixed $value, mixed $testAgainst, bool $negation = false): bool` — `isIn` adds a trailing `string $splitter = '|'`, and the `exists` family defaults `$testAgainst` to `null` since it ignores it. `exists` is true when the value is neither `null` nor an empty string; `not_exists` is its inverse, and `doesNotExist` is an alias of it (both names exist because the served config uses both). Supplying your own processor replaces the whole set — implement every `match_type` your project's audiences use, with the same signature.
+
+## Outgoing User-Agent
+
+Every request the SDK makes — config fetches and tracking POSTs alike — is sent with a fixed `User-Agent: ConvertAgent/1.0` header. This is what makes Convert's tracking server recognise the traffic as an SDK rather than as a bot, so events are not silently dropped at ingest.
+
+The header is applied **after** any headers the SDK merges internally, so it cannot be overridden. It is set by the SDK on your behalf — the manual `User-Agent` requirement described in [Direct Tracking Endpoint](direct-tracking-endpoint) applies only when you call `/v1/track` yourself, without the SDK.
+
+## QA Debug Token
+
+By default the config fetch returns only the experiences that are actively serving. Setting `debugToken` widens it to every non-archived experience — drafts and paused ones included — so you can build and QA against experiments that aren't live yet.
+
+You generate the token in the Convert app — see [QA & Preview](qa-and-preview) for where to find it and how long it lasts. This page covers what the PHP SDK does with it.
+
+```php
+use ConvertSdk\ConvertSDK;
+
+$sdk = ConvertSDK::create([
+    'sdkKey'     => 'your-sdk-key',
+    'debugToken' => 'your-qa-debug-token',
+]);
+```
+
+While a non-empty `debugToken` is set, the SDK:
+
+- appends `debug_token=<token>` **and forces `_conv_low_cache=1`** onto every config-fetch URL, regardless of `network.cacheLevel`;
+- **bypasses the PSR-16 config cache entirely** — the config cache entry is neither read nor written, so every request fetches live from origin (`dataRefreshInterval` has no effect while the token is set);
+- **redacts the token from log output**, including the `endpoint` field of debug/error entries and the message of any PSR-18 client exception (which is also redacted in the `RuntimeException` the SDK rethrows);
+- **never sends the token to the tracking endpoint** — it rides on config requests only.
+
+An empty-string `debugToken` is treated as unset.
+
+> **Never ship a debug token to production.** It exposes unreleased experiments in the config, and it disables config caching — every request becomes an origin fetch. Keep it in a QA/staging build or behind an environment variable.
+
+For the wider QA story — preview links, `setPreview()`, and the zero-trace guarantee — see [QA & Preview](qa-and-preview) and [Code Examples → Experiment Preview](CodeExamples#experiment-preview).
 
 ## Logger Configuration
 
@@ -112,12 +156,16 @@ $convert = ConvertSDK::create([
 
 ### Log Levels
 
-| Level | What is logged |
-|---|---|
-| `trace` | Internal method calls, config data, initialization steps |
-| `debug` | Event firing, entity lookups, bucketing internals |
-| `warn` | Failed HTTP requests, retry attempts, discarded batches |
-| `error` | Initialization failures, config fetch errors, invalid config |
+`LogLevel` is an **int-backed** enum ordered from most to least verbose. A client configured at a given level receives messages at that level and every more-severe one (higher backed value) — a client set to `Warn` sees warnings and errors, but not info, debug, or trace.
+
+| Level | Backed value | What is logged |
+|---|---|---|
+| `LogLevel::Trace` | `0` | Internal method calls, config data, initialization steps |
+| `LogLevel::Debug` | `1` | Event firing, entity lookups, bucketing internals, rule mismatches |
+| `LogLevel::Info` | `2` | Targeting decisions worth narrating — unrestricted audiences/locations, queue release |
+| `LogLevel::Warn` | `3` | Failed HTTP requests, retry attempts, discarded batches, unresolved preview or mutual-exclusion targets |
+| `LogLevel::Error` | `4` | Initialization failures, config fetch errors, invalid config |
+| `LogLevel::Silent` | `5` | Nothing — suppresses output entirely |
 
 ## Persistent DataStore
 

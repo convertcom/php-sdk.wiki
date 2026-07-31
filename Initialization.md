@@ -51,7 +51,7 @@ if ($sdk->isReady()) {
 }
 ```
 
-You can also pass a `ConfigResponseData` object directly:
+A raw array is wrapped in a `ConfigResponseData` for you — the shape is the CDN config response:
 
 ```php
 $sdk = ConvertSDK::create([
@@ -65,7 +65,22 @@ $sdk = ConvertSDK::create([
 ]);
 ```
 
+You can also pass an already-constructed `OpenAPI\Client\Model\ConfigResponseData` instance instead of the array.
+
 You must provide either `sdkKey` or `data`. If both are missing, an `InvalidArgumentException` is thrown.
+
+## QA Debug Token
+
+Passing a `debugToken` widens the config fetch to every non-archived experience (drafts and paused ones included) and bypasses the config cache entirely:
+
+```php
+$sdk = ConvertSDK::create([
+    'sdkKey'     => 'your-sdk-key',
+    'debugToken' => 'your-qa-debug-token',
+]);
+```
+
+See [Configuration → QA Debug Token](Configuration#qa-debug-token) for the full behaviour and the production warning.
 
 ## Checking Readiness
 
@@ -82,11 +97,11 @@ if ($sdk->isReady()) {
 
 The SDK auto-discovers PSR-18 HTTP client and PSR-17 request/stream factories using `php-http/discovery`. During `ConvertSDK::create()`:
 
-1. **PSR-18 HTTP client** is auto-discovered via `HttpClientDiscovery::find()`.
-2. **PSR-17 factories** (request factory, stream factory) are auto-discovered automatically.
+1. **PSR-18 HTTP client** is auto-discovered via `Http\Discovery\Psr18ClientDiscovery::find()`.
+2. **PSR-17 factories** (request factory, stream factory) are auto-discovered via `Http\Discovery\Psr17FactoryDiscovery`.
 3. **PSR-16 cache** defaults to `ConvertSdk\Cache\ArrayCache` (in-memory) if not provided.
 
-No adapter code is needed — install any PSR-18 compliant client and the SDK finds it automatically.
+No adapter code is needed — install any PSR-18 compliant client and the SDK finds it automatically. When discovery finds nothing, `ConvertSDK::create()` throws a `RuntimeException` telling you to install a client (e.g. `guzzlehttp/guzzle ^7`).
 
 ## What Happens Under the Hood
 
@@ -96,7 +111,7 @@ When you call `ConvertSDK::create($config)`:
 2. **PSR Discovery** — Auto-discovers PSR-18 HTTP client and PSR-17 factories.
 3. **Manager Creation** — Creates internal managers: `LogManager`, `EventManager`, `ApiManager`, `DataManager`, `RuleManager`, `BucketingManager`, `ExperienceManager`, `FeatureManager`, `SegmentsManager`.
 4. **Data Persistence Wiring** — If a PSR-16 `cache` is provided, it is wired as the visitor data store automatically.
-5. **Initialization** — If `sdkKey` is present, fetches config from Convert's CDN. If `data` is provided, uses it immediately.
+5. **Initialization** — If `sdkKey` is present, fetches config from Convert's CDN, reading and writing the PSR-16 config cache along the way (both are skipped when `debugToken` is set). If `data` is provided, it is validated and used immediately with no fetch.
 6. **Shutdown Handler** — `register_shutdown_function` is registered to flush pending tracking events when the PHP script ends. In PHP-FPM, it calls `fastcgi_finish_request()` first so the response is sent before flushing.
 7. **Ready State** — `isReady()` returns `true`.
 

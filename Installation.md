@@ -4,7 +4,8 @@
 
 ## Requirements
 
-- **PHP 8.2, 8.3, or 8.4**
+- **PHP `^8.2`** — tested in CI against 8.2, 8.3, and 8.4, on both `--prefer-lowest` and `--prefer-stable` dependency resolutions
+- The `curl`, `json`, and `mbstring` extensions
 - A [Convert Experiences](https://www.convert.com/) account with an SDK key
 
 The SDK ships with [Guzzle](https://github.com/guzzle/guzzle) (`guzzlehttp/guzzle ^7`) as its default PSR-18 HTTP client, auto-discovered at runtime via [`php-http/discovery`](https://github.com/php-http/discovery). No adapter code is required. To use a different PSR-18 client, see [Swapping the PSR-18 Client](#swapping-the-psr-18-client) below.
@@ -15,7 +16,7 @@ The SDK ships with [Guzzle](https://github.com/guzzle/guzzle) (`guzzlehttp/guzzl
 composer require convertcom/php-sdk
 ```
 
-This installs the SDK and its external PSR dependencies (`psr/log`, `psr/simple-cache`, `php-http/discovery`, and Guzzle as the default PSR-18 HTTP client).
+`convertcom/php-sdk` is a **single package**. The repository is a monorepo internally, but everything the SDK needs — every `ConvertSdk\*` namespace and the generated `OpenAPI\Client` types — ships inside this one Composer package. There are no `convertcom/php-sdk-*` sub-packages to install.
 
 ## Swapping the PSR-18 Client
 
@@ -30,12 +31,12 @@ composer require symfony/http-client
 
 ## PSR Standards
 
-| Standard | Package | Version | Purpose | Required |
-|----------|---------|---------|---------|----------|
-| PSR-3 | `psr/log` | `^3.0` | Logging interface | Bundled |
-| PSR-16 | `psr/simple-cache` | `^3.0` | Simple cache (config + visitor data) | Bundled |
-| PSR-17 | *(auto-discovered)* | — | HTTP message factories | Bundled (via Guzzle by default) |
-| PSR-18 | *(auto-discovered)* | — | HTTP client | Bundled (Guzzle by default; swappable) |
+| Standard | Interface package | Purpose | Implementation |
+|----------|-------------------|---------|----------------|
+| PSR-3 | `psr/log ^3.0` | Logging interface | Yours — pass PSR-3 loggers via `logger.customLoggers` |
+| PSR-16 | `psr/simple-cache ^3.0` | Simple cache (config + visitor data) | Defaults to the in-memory `ArrayCache`; pass your own for persistence |
+| PSR-17 | `psr/http-factory ^1.0` | HTTP message factories | Auto-discovered (Guzzle by default) |
+| PSR-18 | `psr/http-client ^1.0` | HTTP client | Auto-discovered (Guzzle by default; swappable) |
 
 ## Dependencies
 
@@ -45,8 +46,15 @@ The following packages are pulled in automatically via Composer:
 |---------|---------|---------|
 | `psr/log` | `^3.0` | PSR-3 logging interface |
 | `psr/simple-cache` | `^3.0` | PSR-16 simple cache interface |
-| `php-http/discovery` | `^1.19` | Auto-discovers PSR-18 HTTP client and PSR-17 factories |
+| `psr/http-client` | `^1.0` | PSR-18 HTTP client interface |
+| `psr/http-factory` | `^1.0` | PSR-17 message factory interfaces |
+| `psr/http-message` | `^1.1 \|\| ^2.0` | PSR-7 HTTP message interfaces |
+| `php-http/discovery` | `^1.19` | Auto-discovers the PSR-18 HTTP client and PSR-17 factories |
+| `lastguest/murmurhash` | `^2.1` | MurmurHash3 — the bucketing hash shared with every other Convert SDK |
 | `guzzlehttp/guzzle` | `^7.3` | Default PSR-18 HTTP client (see [Swapping the PSR-18 Client](#swapping-the-psr-18-client) above) |
+| `guzzlehttp/psr7` | `^1.7 \|\| ^2.0` | PSR-7 message implementation used by Guzzle |
+
+Plus the `ext-curl`, `ext-json`, and `ext-mbstring` PHP extensions.
 
 ## Fullstack Project Constraints
 

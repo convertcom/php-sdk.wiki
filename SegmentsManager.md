@@ -1,192 +1,125 @@
-# Chapter 10: SegmentsManager
+# PHP SDK — Segments Manager
 
-Welcome back! In [Chapter 9: EventManager](https://github.com/convertcom/php-sdk/wiki/EventManager), we explored the SDK's internal communication system. Now let's look at a component that handles visitor categorization for reporting: the `SegmentsManager`.
+`ConvertSdk\SegmentsManager` is the PHP SDK's implementation of visitor segmentation: it evaluates custom segment rules, filters reporting segments, and persists both through the DataManager so they ride along on tracking payloads.
 
-## The Problem: Categorizing Visitors for Reports
+For the cross-SDK concepts — what a segment is, how it differs from an audience, and when to use each — read [Segments](segments) first. This page covers the PHP surface: exact signatures, return types, and the stored shape.
 
-When analyzing A/B test results, you often want to break down the data by visitor characteristics:
+## Public API
 
-* "How did mobile users respond to variation B?"
-* "Did premium-tier users convert more often?"
-* "What was the conversion rate for visitors from Canada?"
+You normally reach the manager through the visitor context rather than directly — see [Code Examples → Segments](CodeExamples#segments).
 
-These categorizations are called **segments**. The SDK needs a way to evaluate which segments a visitor belongs to and include that information in tracking data sent to the Convert dashboard.
+| Context method | Delegates to | Returns |
+|---|---|---|
+| `setDefaultSegments(array $segments)` | `putSegments()` | `void` |
+| `runCustomSegments(array $segmentKeys, ?array $attributes = null)` | `selectCustomSegments()` | `?array` — the visitor's custom-segment ids, or `null` |
+| `setCustomSegments(array $segmentKeys, ?array $attributes = null)` | `runCustomSegments()` | Same — **deprecated** alias |
 
-## What is `SegmentsManager`? The Sorting Desk
-
-Think of the `SegmentsManager` as a **sorting desk** that categorizes incoming mail (visitors) into the right mailboxes (segments). It checks visitor attributes against segment rules and stores the results for use in tracking and reporting.
-
-Its key responsibilities are:
-
-1. **Evaluate Segments:** Check which segments a visitor matches based on their attributes.
-2. **Store Segment Data:** Persist segment assignments in the visitor's data store.
-3. **Provide Segments for Tracking:** Supply segment information to the [ApiManager](https://github.com/convertcom/php-sdk/wiki/ApiManager) for inclusion in tracking payloads.
-
-## How it's Used
-
-You interact with the `SegmentsManager` through the [Context](https://github.com/convertcom/php-sdk/wiki/Context) object:
-
-**1. Set Default Segments (for reporting):**
-
-Default segments are standard dimensions that appear in Convert reports.
+The manager itself exposes:
 
 ```php
-$context = $convert->createContext('user123', ['country' => 'US']);
-
-// Set reporting segments
-$context->setDefaultSegments([
-    'country' => 'US',
-    'browser' => 'chrome',
-    'devices' => 'desktop',
-    'source' => 'organic',
-]);
-```
-
-Only these properties are included in Convert Reports: `browser`, `devices`, `source`, `campaign`, `visitorType`, `country`.
-
-**2. Run Custom Segments:**
-
-Custom segments use rule-based matching against visitor attributes.
-
-```php
-// Evaluate which custom segments match this visitor
-$matchedSegments = $context->runCustomSegments(
-    ['premium-users', 'high-value'],
-    ['plan' => 'enterprise', 'lifetime_value' => 5000]
-);
-```
-
-## Under the Hood: How Segments Are Evaluated
-
-When you call `$context->runCustomSegments()`:
-
-1. **Context delegates** to the `SegmentsManager`.
-2. **SegmentsManager** looks up the segment definitions from the [DataManager](https://github.com/convertcom/php-sdk/wiki/DataManager) by key.
-3. For each segment, it uses the [RuleManager](https://github.com/convertcom/php-sdk/wiki/RuleManager) to evaluate the segment's rules against the visitor's attributes.
-4. Matched segments are stored via the [DataManager](https://github.com/convertcom/php-sdk/wiki/DataManager) and returned.
-
-```mermaid
-sequenceDiagram
-    participant Context as Context
-    participant SegMgr as SegmentsManager
-    participant DataMgr as DataManager
-    participant RuleMgr as RuleManager
-
-    Context->>+SegMgr: selectCustomSegments('user123', ['premium-users'], attributes)
-    SegMgr->>+DataMgr: Get segment definition for 'premium-users'
-    DataMgr-->>-SegMgr: ConfigSegment {rules: {...}}
-    SegMgr->>+RuleMgr: isRuleMatched(visitorData, segmentRules)
-    RuleMgr-->>-SegMgr: true (match)
-    SegMgr->>+DataMgr: Store segment assignment for 'user123'
-    DataMgr-->>-SegMgr: Done
-    SegMgr-->>-Context: Return VisitorSegments
-```
-
-## Code Dive: SegmentsManager Implementation
-
-**1. The Constructor**
-
-```php
-// File: packages/Segments/src/SegmentsManager.php (Simplified)
-
 namespace ConvertSdk;
 
 class SegmentsManager implements SegmentsManagerInterface
 {
     public function __construct(
-        private Config $config,
-        private DataManagerInterface $dataManager,
-        private RuleManagerInterface $ruleManager,
-        private ?LogManagerInterface $loggerManager = null,
-    ) {
-        // ... logging ...
-    }
-}
-```
+        Config $config,
+        DataManagerInterface $dataManager,
+        RuleManagerInterface $ruleManager,
+        ?LogManagerInterface $loggerManager = null,
+    );
 
-* Stores references to the `DataManager` (for data access and storage) and `RuleManager` (for rule evaluation).
+    public function getSegments(string $visitorId): VisitorSegments;
 
-**2. Evaluating Custom Segments (`selectCustomSegments`)**
+    public function putSegments(string $visitorId, ?array $segments): void;
 
-```php
-// File: packages/Segments/src/SegmentsManager.php (Simplified)
-
-// Inside SegmentsManager class:
     public function selectCustomSegments(
         string $visitorId,
         array $segmentKeys,
-        ?array $segmentRule = null
-    ): VisitorSegments|RuleError|null {
-        $matchedSegments = [];
+        ?array $segmentRule = null,
+    ): VisitorSegments|RuleError|null;
 
-        foreach ($segmentKeys as $key) {
-            // Look up the segment definition
-            $segment = $this->dataManager->getEntity($key, 'segments');
-            if (!$segment) {
-                continue;
-            }
-
-            // Use RuleManager to evaluate the segment's rules
-            $rules = $segmentRule ?? $segment->rules;
-            $matched = $this->ruleManager->isRuleMatched(
-                $segmentRule ?? [],
-                $rules
-            );
-
-            if ($matched === true) {
-                $matchedSegments[$segment->id] = $segment->key;
-            } elseif ($matched instanceof RuleError) {
-                return $matched;
-            }
-        }
-
-        // Store the matched segments
-        $segments = new VisitorSegments(customSegments: $matchedSegments);
-        $this->putSegments($visitorId, $matchedSegments);
-
-        return $segments;
-    }
+    public function selectCustomSegmentsByIds(
+        string $visitorId,
+        array $segmentIds,
+        ?array $segmentRule = null,
+    ): VisitorSegments|RuleError|null;
+}
 ```
 
-* Iterates through each segment key.
-* Looks up the segment definition from the config via `DataManager`.
-* Uses `RuleManager` to check if the visitor matches the segment rules.
-* Stores matched segments and returns them.
+`selectCustomSegments()` resolves the segment definitions by **key**; `selectCustomSegmentsByIds()` resolves them by **id**. Both then run the same private matching routine.
 
-**3. Storing and Retrieving Segments**
+## Default (reporting) segments
+
+Default segments are the standard dimensions that appear in Convert reports.
 
 ```php
-// Inside SegmentsManager class:
-    public function getSegments(string $visitorId): VisitorSegments
-    {
-        $data = $this->dataManager->getData($visitorId);
-        return new VisitorSegments(
-            customSegments: $data['segments']['customSegments'] ?? []
-        );
-    }
+$context = $sdk->createContext('user123', ['country' => 'US']);
 
-    public function putSegments(string $visitorId, ?array $segments): void
-    {
-        $this->dataManager->putData($visitorId, [
-            'segments' => ['customSegments' => $segments],
-        ]);
-    }
+$context->setDefaultSegments([
+    'country'  => 'US',
+    'browser'  => 'chrome',
+    'devices'  => 'desktop',
+    'source'   => 'organic',
+]);
 ```
 
-* Segments are persisted alongside other visitor data (bucketing decisions, etc.) in the data store.
-* If a PSR-16 cache is configured, segments persist across HTTP requests.
+Only these keys are recognised — they are the cases of the [`SegmentsKeys`](ReturnTypes#segmentskeys) enum:
 
-## Conclusion
+`browser`, `devices`, `source`, `campaign`, `visitorType`, `country`, plus `customSegments` for the rule-matched set.
 
-The `SegmentsManager` handles visitor categorization for Convert's reporting system. It evaluates segment rules against visitor attributes and stores the results for inclusion in tracking data.
+`setDefaultSegments()` runs its argument through `DataManager::filterReportSegments()`, which splits the array into recognised segment keys and everything else. **Only the recognised keys are persisted** — any other key passed here is dropped, and nothing is written at all when none match. (The same filter runs on `createContext()`'s attributes, but there the unrecognised keys are kept as visitor properties for targeting.)
 
-You've learned:
+> `visitorType` and `customSegments` are camelCase. Earlier releases stored them as `visitor_type` and `custom_segments`; the keys were renamed to match the JavaScript SDK and the served config, so a visitor record written by an older SDK version will not have its custom segments read back.
 
-1. Why segments are important for analyzing A/B test results.
-2. How to set default reporting segments and evaluate custom segments.
-3. That `SegmentsManager` uses the [RuleManager](https://github.com/convertcom/php-sdk/wiki/RuleManager) to evaluate segment rules.
-4. That segment data persists alongside other visitor data in the data store.
+## Custom segments
 
-Now let's take a closer look at the configuration options and type definitions that underpin the entire SDK.
+Custom segments are matched by rules rather than assigned directly.
 
-Ready to explore the final details? Head to [Chapter 11: Config / Types](https://github.com/convertcom/php-sdk/wiki/ConfigTypes)!
+```php
+$matched = $context->runCustomSegments(
+    ['premium-users', 'high-value'],
+    ['ruleData' => ['plan' => 'enterprise', 'lifetime_value' => 5000]]
+);
+```
+
+The rule data goes under a **`ruleData`** key — `Context::runCustomSegments()` reads `$attributes['ruleData']`, deep-merges it over the visitor's in-memory properties and stored segments, and passes the result to the manager as `$segmentRule`. A flat array of properties at the top level is ignored.
+
+**Returns** the visitor's accumulated custom-segment ids as a plain array, or `null` when nothing new matched. A `RuleError` from rule evaluation is swallowed at the Context boundary and surfaces as `null` — call `SegmentsManager::selectCustomSegments()` directly if you need to distinguish the two.
+
+### How matching works
+
+For each resolved segment definition, in order:
+
+1. If a `$segmentRule` was supplied and nothing has matched yet, the segment's own `rules` tree is evaluated against it via `RuleManager::isRuleMatched()`. A `RuleError` short-circuits the whole call and is returned immediately.
+2. A segment is accepted when there is no `$segmentRule` at all, or once a match has been found. **Once one segment matches, the remaining segments in the same call are accepted without evaluating their own rules** — pass one key per call if you need each rule tree evaluated independently.
+3. Ids already present in the visitor's stored `customSegments` are skipped, with a warning logged.
+
+Newly accepted ids are appended to the stored set and persisted; the method returns a `VisitorSegments` built from the merged data, or `null` when nothing was added.
+
+## Stored shape
+
+Segments live inside the visitor's record in the data store, alongside bucketing decisions:
+
+```php
+[
+    'segments' => [
+        'country'        => 'US',
+        'browser'        => 'chrome',
+        'devices'        => 'desktop',
+        'visitorType'    => 'new',
+        'customSegments' => ['1001', '1002'],  // segment ids, as strings
+    ],
+    'bucketing' => [ /* experienceId => variationId */ ],
+]
+```
+
+`getSegments()` reads that record, re-filters it through `filterReportSegments()`, and returns a `VisitorSegments`. `putSegments()` applies the same filter on write, so an unrecognised key can never enter the store through this path.
+
+Because the PSR-16 cache doubles as the data store, segments persist across requests exactly as far as that cache does — in-memory `ArrayCache` means per-request only. See [Configuration → Persistent DataStore](Configuration#persistent-datastore).
+
+## Next Steps
+
+- [Segments](segments) — cross-SDK concepts, segments vs. audiences
+- [Rule Evaluation & Targeting](rule-evaluation) — how the rule trees these segments use are evaluated
+- [Return Types](ReturnTypes#segmentskeys) — the `SegmentsKeys` enum
+- [Code Examples](CodeExamples#segments) — the Context-level calls

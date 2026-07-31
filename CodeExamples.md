@@ -243,6 +243,70 @@ foreach ($features as $feature) {
 
 ---
 
+## Experiment Preview
+
+Force a context to decide a specific variation of a specific experience, bypassing every normal gate — audiences, segments, locations, environment, experience and variation status, traffic allocation, stored decisions, and the bucketing hash. This is how you render a QA preview of a variation a real visitor would not be bucketed into.
+
+### setPreview()
+
+```php
+$context = $sdk->createContext('qa-visitor');
+
+// Force the experience whose id is 100200 to decide variation 300400
+$context->setPreview('100200', '300400');
+
+// When 'homepage-redesign' is the key of experience 100200, the forced
+// variation is returned regardless of targeting or bucketing
+$variation = $context->runExperience('homepage-redesign');
+```
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `$experienceId` | `string` | Yes | The experience id to preview (numeric string) |
+| `$variationId` | `string` | Yes | The variation id to force (numeric string) |
+
+**Returns:** `void`
+
+Resolution happens **eagerly**, inside `setPreview()` — not lazily on the next `runExperience()` call — so whether the context is in preview mode is decided once.
+
+### Zero-trace guarantee
+
+Once a preview target resolves, the context is **zero-trace for its entire lifetime**: no tracking events are enqueued and no visitor state is persisted for **any** experience, feature, or conversion run through it — not just the previewed one. Other experiences still evaluate and return normally, so the page stays coherent; nothing is recorded. Suppression happens at enqueue time, so the shutdown flush has nothing of this context's to send either.
+
+Zero-trace is scoped to the `Context` instance. Other contexts created from the same SDK are unaffected and keep tracking normally.
+
+The previewed decision is a forced value, not a bucketing outcome, so no `SystemEvents::Bucketing` event fires for it either.
+
+### Inert on bad input
+
+An unknown experience or variation id makes `setPreview()` a no-op — the context behaves fully normally, with bucketing and tracking intact. A warning is logged naming the id.
+
+A preview target that is absent from the config the SDK currently holds (a draft, a paused experience, or one from another environment) is fetched on demand via a single-experience config request (`?exp={experienceId}`, with `_conv_low_cache=1` forced) and memoized for **60 seconds** under a `preview_{experienceId}` cache key — never the normal config cache key. The resolved experience lives on that `Context` instance only; it never leaks into the shared config other contexts read.
+
+Calling `setPreview()` again overwrites the previous target (last write wins) — one preview target per context.
+
+### Preview links
+
+The canonical link format is `convert_preview={experienceId}.{variationId}`. Your application extracts the raw query-string value and parses it with `PreviewParam` — the SDK never reads superglobals itself:
+
+```php
+use ConvertSdk\Preview\PreviewParam;
+
+$parsed = PreviewParam::parse($_GET['convert_preview'] ?? '');
+
+if ($parsed !== null) {
+    $context->setPreview($parsed['experienceId'], $parsed['variationId']);
+}
+```
+
+`PreviewParam::parse()` returns `['experienceId' => string, 'variationId' => string]` for a well-formed value, or `null` when it is malformed. Both ids must be non-negative integer strings, dot-separated, with no surrounding whitespace or trailing characters.
+
+Query parameters don't survive navigation, so back the parameter with a short-lived cookie — see [QA & Preview](qa-and-preview) for the full server-side pattern, and [Configuration → QA Debug Token](Configuration#qa-debug-token) for the separate `debugToken` option that loads every draft and paused experience at once.
+
+---
+
 ## Tracking Conversions
 
 Sends a conversion event for a goal. The decision is made against the goal's configured triggering rules.
@@ -575,9 +639,10 @@ The SDK emits events that you can subscribe to for logging, analytics integratio
 
 Use the `on()` method on the SDK instance. The callback receives two arguments: `$args` (event data) and `$err` (exception or null).
 
+> **`Core::on()` takes a `string`, not the enum.** Its signature is `on(string $event, callable $fn): void`, and PHP does not coerce a backed enum to its backing type — passing `SystemEvents::Ready` throws a `TypeError`. Always unwrap it with `->value` (or pass the literal `'ready'`).
+
 ```php
 use ConvertSdk\ConvertSDK;
-use ConvertSdk\Enums\EntityType;
 use ConvertSdk\Enums\SystemEvents;
 
 $sdk = ConvertSDK::create([
@@ -585,7 +650,7 @@ $sdk = ConvertSDK::create([
 ]);
 
 // Ready event
-$sdk->on(SystemEvents::Ready, function (mixed $args, mixed $err): void {
+$sdk->on(SystemEvents::Ready->value, function (mixed $args, mixed $err): void {
     if ($err !== null) {
         error_log('SDK initialization failed: ' . $err->getMessage());
         return;
@@ -594,7 +659,7 @@ $sdk->on(SystemEvents::Ready, function (mixed $args, mixed $err): void {
 });
 
 // Bucketing event (e.g., for analytics integration)
-$sdk->on(SystemEvents::Bucketing, function (mixed $args, mixed $err): void {
+$sdk->on(SystemEvents::Bucketing->value, function (mixed $args, mixed $err): void {
     if ($err !== null) {
         error_log('Bucketing error: ' . $err->getMessage());
         return;
@@ -610,7 +675,7 @@ $sdk->on(SystemEvents::Bucketing, function (mixed $args, mixed $err): void {
 });
 
 // Conversion event
-$sdk->on(SystemEvents::Conversion, function (mixed $args, mixed $err): void {
+$sdk->on(SystemEvents::Conversion->value, function (mixed $args, mixed $err): void {
     if ($err !== null) {
         error_log('Conversion error: ' . $err->getMessage());
         return;
@@ -622,7 +687,7 @@ $sdk->on(SystemEvents::Conversion, function (mixed $args, mixed $err): void {
 });
 
 // Config updated event
-$sdk->on(SystemEvents::ConfigUpdated, function (mixed $args, mixed $err): void {
+$sdk->on(SystemEvents::ConfigUpdated->value, function (mixed $args, mixed $err): void {
     if ($err !== null) {
         error_log('Config update error: ' . $err->getMessage());
         return;
@@ -638,12 +703,20 @@ $sdk->on(SystemEvents::ConfigUpdated, function (mixed $args, mixed $err): void {
 | Enum Case | String Value | Triggered By | Callback Data |
 |-----------|-------------|--------------|---------------|
 | `SystemEvents::Ready` | `ready` | SDK initialization complete | `[]` (empty array), with error as second arg on failure |
-| `SystemEvents::Bucketing` | `bucketing` | Running experience(s) | `['visitorId' => string, 'experienceKey' => string, 'variationKey' => string]` |
-| | | Running feature(s) | `['visitorId' => string, 'experienceKey' => string, 'featureKey' => string, 'status' => string]` |
-| `SystemEvents::Conversion` | `conversion` | Tracking a conversion | `['visitorId' => string, 'goalKey' => string]` |
-| `SystemEvents::LocationActivated` | `location.activated` | Location rules matched | Location data |
-| `SystemEvents::LocationDeactivated` | `location.deactivated` | Location rules no longer matched | Location data |
 | `SystemEvents::ConfigUpdated` | `config.updated` | Configuration refreshed | `[]` |
-| `SystemEvents::Segments` | `segments` | Segments evaluated | Segment data |
-| `SystemEvents::Audiences` | `audiences` | Audiences evaluated | Audience data |
-| `SystemEvents::ApiQueueReleased` | `api.queue.released` | Event queue flushed to Tracking API | Queue data |
+| `SystemEvents::Bucketing` | `bucketing` | Running experience(s) | `['visitorId' => string, 'experienceKey' => ?string, 'variationKey' => ?string]` |
+| | | Running feature(s) | `['visitorId' => string, 'experienceKey' => ?string, 'featureKey' => ?string, 'status' => ?string]` |
+| `SystemEvents::Conversion` | `conversion` | Tracking a conversion | `['visitorId' => string, 'goalKey' => string]` |
+| `SystemEvents::LocationActivated` | `location.activated` | Location rules matched | `['visitorId' => string, 'location' => ['id' => ?string, 'key' => ?string, 'name' => ?string]]` |
+| `SystemEvents::LocationDeactivated` | `location.deactivated` | Location rules no longer matched | Same shape as `location.activated` |
+| `SystemEvents::ApiQueueReleased` | `api.queue.released` | Tracking batch POSTed — success **and** failure | Success: `['reason' => ?string, 'result' => mixed, 'visitors' => array]`. Failure: `['reason' => ?string, 'error' => string]` plus the exception as the second callback arg |
+
+**Defined but never emitted.** These cases exist on the enum for cross-SDK parity, but nothing in the PHP SDK fires them — subscribing to one is a no-op:
+
+| Enum Case | String Value |
+|---|---|
+| `SystemEvents::Segments` | `segments` |
+| `SystemEvents::Audiences` | `audiences` |
+| `SystemEvents::DataStoreQueueReleased` | `datastore.queue.released` |
+
+`Ready`, `ConfigUpdated`, `Bucketing`, `Conversion`, `LocationActivated`, and `LocationDeactivated` are fired as **deferred** events — a listener registered after the event already occurred still fires immediately. `ApiQueueReleased` is not deferred.

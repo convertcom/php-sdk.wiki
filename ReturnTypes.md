@@ -186,31 +186,34 @@ enum SystemEvents: string
 {
     case Ready = 'ready';
     case ConfigUpdated = 'config.updated';
+    case ApiQueueReleased = 'api.queue.released';
     case Bucketing = 'bucketing';
     case Conversion = 'conversion';
     case Segments = 'segments';
     case LocationActivated = 'location.activated';
     case LocationDeactivated = 'location.deactivated';
     case Audiences = 'audiences';
-    case ApiQueueReleased = 'api.queue.released';
+    case DataStoreQueueReleased = 'datastore.queue.released';
 }
 ```
 
+> `Core::on()` takes a **`string`**, not the enum — pass `SystemEvents::Ready->value`. `Segments`, `Audiences`, and `DataStoreQueueReleased` are defined but never emitted by the PHP SDK; see [Code Examples → Available Events](CodeExamples#available-events).
+
 ### LogLevel
 
-Used in the `logger` configuration.
+Used in the `logger` configuration. **Int-backed**, ordered from most to least verbose: a client configured at a given level receives messages at that level and every more-severe one (higher backed value), and `Silent` suppresses output entirely.
 
 ```php
 namespace ConvertSdk\Enums;
 
-enum LogLevel: string
+enum LogLevel: int
 {
-    case Trace = 'trace';
-    case Debug = 'debug';
-    case Info = 'info';
-    case Warn = 'warn';
-    case Error = 'error';
-    case Silent = 'silent';
+    case Trace = 0;
+    case Debug = 1;
+    case Info = 2;
+    case Warn = 3;
+    case Error = 4;
+    case Silent = 5;
 }
 ```
 
@@ -232,6 +235,57 @@ enum EntityType: string
     case Variation = 'variation';
 }
 ```
+
+### ConversionSettingKey
+
+Used as the key of `ConversionAttributes->conversionSetting`.
+
+```php
+namespace ConvertSdk\Enums;
+
+enum ConversionSettingKey: string
+{
+    case ForceMultipleTransactions = 'forceMultipleTransactions';
+}
+```
+
+Because `conversionSetting` is a plain array, pass the backed value: `[ConversionSettingKey::ForceMultipleTransactions->value => true]`. See [Force Multiple Transactions](CodeExamples#force-multiple-transactions).
+
+### SegmentsKeys
+
+The reporting-segment keys the SDK recognises. `setDefaultSegments()` filters its argument against exactly this set and persists only the matches — any other key is **discarded**, not stored as a visitor property. (When the same keys are passed to `createContext()`, the non-segment ones do become visitor properties for targeting.)
+
+```php
+namespace ConvertSdk\Enums;
+
+enum SegmentsKeys: string
+{
+    case Country = 'country';
+    case Browser = 'browser';
+    case Devices = 'devices';
+    case Source = 'source';
+    case Campaign = 'campaign';
+    case VisitorType = 'visitorType';
+    case CustomSegments = 'customSegments';
+}
+```
+
+> `VisitorType` and `CustomSegments` are camelCase (`visitorType`, `customSegments`) — matching the JavaScript SDK and the stored visitor-data shape. Earlier releases used the snake_case values `visitor_type` and `custom_segments`.
+
+### RuleType
+
+Audience rule types the SDK resolves itself rather than matching against supplied visitor data. Internal — you never construct or receive one, but it is what makes the mutual-exclusion rule work.
+
+```php
+namespace ConvertSdk\Enums;
+
+enum RuleType: string
+{
+    case BucketedIntoExperienceKey = 'bucketed_into_experience_key';
+}
+```
+
+When an audience's **sole** rule is `bucketed_into_experience_key`, the SDK resolves it read-only against the visitor's stored bucketing decisions — it never buckets the target experience, writes state, or sends an event. An unknown target key resolves to "not bucketed" and logs a warning naming the key. See [Mutually Exclusive Experiments](mutual-exclusion).
 
 ---
 

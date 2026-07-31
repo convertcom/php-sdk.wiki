@@ -19,7 +19,25 @@ composer test:integration
 
 # Coverage report (requires PCOV)
 composer test:coverage
+
+# Coverage for CI (clover XML + text summary)
+composer test:coverage:ci
 ```
+
+The three suites map to directories in `phpunit.xml`: `unit` → `packages/*/tests`, `cross-sdk` → `tests/CrossSdk`, `integration` → `tests/Integration`.
+
+## Cross-SDK Parity Suite
+
+`tests/CrossSdk` pins this SDK to the shared cross-SDK contract. Each test consumes a JSON fixture copied byte-identical from the JavaScript SDK reference and asserts against the fixture's `expected` values — the tests never recompute them, so a failure means this SDK has diverged, not that the fixture is stale.
+
+| Test | Fixture | What it pins |
+|---|---|---|
+| `HashParityTest` | `test-vectors.json` | MurmurHash3 output and the hash-to-bucket-value scaling |
+| `BucketingConsistencyTest` | `test-vectors.json` | Deterministic visitor → variation assignment |
+| `AnchoredBucketingGoldenVectorTest` | `cross-sdk-bucketing-vectors.json` | Both bucketing layouts through the real `DataManager` fresh-bucketing path — packed (experience `version <= 11`) and anchored (`version > 11`, contract v12) |
+| `RuleParityTest` | `rule-test-vectors.json` | Comparison operators and rule-tree evaluation, including the `SegmentsKeys` wire values |
+
+When you change bucketing, hashing, or comparison logic, do **not** edit these fixtures to make a test pass — the fixture *is* the contract, and editing it here would silently break parity with the JavaScript SDK reference it was copied from.
 
 ## Static Analysis and Code Style
 

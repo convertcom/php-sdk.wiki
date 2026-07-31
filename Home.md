@@ -47,6 +47,7 @@ The PHP SDK shares the same architecture and bucketing algorithm as the [JavaScr
 - **No timeouts or timers** — PHP requests complete in milliseconds; queue flushing uses `register_shutdown_function` instead of `setTimeout`.
 - **PSR-16 cache as data store** — The same cache used for config caching automatically serves as the visitor data store for cross-request persistence.
 - **Typed DTOs** — Return types use readonly PHP classes (`BucketedVariation`, `BucketedFeature`) and backed enums (`FeatureStatus`, `RuleError`).
+- **Synchronous preview** — `$context->setPreview($experienceId, $variationId)` resolves immediately; there is nothing to await. See [QA & Preview](https://github.com/convertcom/php-sdk/wiki/qa-and-preview).
 
 ## Getting Started
 
@@ -84,6 +85,11 @@ The PHP SDK shares the same architecture and bucketing algorithm as the [JavaScr
 - [Tracking Conversions](https://github.com/convertcom/php-sdk/wiki/tracking-conversions)
 - [Visitor Context & Properties](https://github.com/convertcom/php-sdk/wiki/visitor-context)
 - [Persistent DataStore](https://github.com/convertcom/php-sdk/wiki/persistent-datastore)
+- [QA & Preview](https://github.com/convertcom/php-sdk/wiki/qa-and-preview)
+- [Mutually Exclusive Experiments](https://github.com/convertcom/php-sdk/wiki/mutual-exclusion)
+- [Server-Side Experimentation](https://github.com/convertcom/php-sdk/wiki/server-side-experimentation)
+- [From Tracking Script to SDK](https://github.com/convertcom/php-sdk/wiki/from-tracking-script-to-sdk)
+- [Direct Tracking Endpoint](https://github.com/convertcom/php-sdk/wiki/direct-tracking-endpoint)
 - [Troubleshooting](https://github.com/convertcom/php-sdk/wiki/troubleshooting)
 
 ## Contributing

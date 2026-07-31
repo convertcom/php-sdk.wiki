@@ -27,8 +27,8 @@ This wiki contains two types of pages:
 | [Installation](Installation) | Install via Composer with PSR dependencies |
 | [Initialization](Initialization) | `ConvertSDK::create()` factory, synchronous init, PSR discovery |
 | [Configuration Options](Configuration) | Full SDK config reference with PSR integration |
-| [Return Types & DTOs](ReturnTypes) | PHP readonly DTOs (`BucketedVariation`, `BucketedFeature`) and backed enums (`FeatureStatus`, `RuleError`) |
-| [Code Examples](CodeExamples) | Complete PHP examples for all SDK methods |
+| [Return Types & DTOs](ReturnTypes) | PHP readonly DTOs (`BucketedVariation`, `BucketedFeature`) and backed enums (`FeatureStatus`, `RuleError`, `LogLevel`, `SegmentsKeys`, `ConversionSettingKey`, `RuleType`) |
+| [Code Examples](CodeExamples) | Complete PHP examples for all SDK methods, including `setPreview()` and event subscription |
 | [Segments Manager](SegmentsManager) | PHP-specific segment evaluation, custom segments, default reporting segments |
 
 ## Core Concepts (Shared)
@@ -53,6 +53,11 @@ This wiki contains two types of pages:
 | [Tracking Conversions](tracking-conversions) | Goal tracking, conversion events, revenue tracking |
 | [Visitor Context & Properties](visitor-context) | Visitor identification, custom properties, cross-session persistence |
 | [Persistent DataStore](persistent-datastore) | Custom data store integration for visitor state persistence |
+| [QA & Preview](qa-and-preview) | Debug tokens (draft/paused configs) and zero-trace preview links — pairs with `setPreview()` |
+| [Mutually Exclusive Experiments](mutual-exclusion) | The `bucketed_into_experience_key` audience rule, ordering, and persistence requirements |
+| [Server-Side Experimentation](server-side-experimentation) | Bucketing and conversion patterns for server-capable SDKs |
+| [From Tracking Script to SDK](from-tracking-script-to-sdk) | Mapping Convert UI audience, location, and goal concepts to SDK calls |
+| [Direct Tracking Endpoint](direct-tracking-endpoint) | Calling `/v1/track` without an SDK — including the `ConvertAgent/` User-Agent requirement |
 | [Troubleshooting](troubleshooting) | Common issues, debugging techniques, diagnostic steps |
 
 ## Contributing
@@ -68,10 +73,13 @@ This wiki contains two types of pages:
 | Initialization | `ConvertSDK::create($config)` — static factory, synchronous |
 | HTTP | PSR-18 client, auto-discovered via php-http/discovery |
 | Caching | PSR-16 cache serves dual purpose: config caching + visitor data persistence |
-| Logging | PSR-3 LoggerInterface |
+| Logging | PSR-3 LoggerInterface; `LogLevel` is an **int**-backed enum (`Trace`=0 … `Silent`=5) |
 | Queue flush | `register_shutdown_function` — no setTimeout/timers |
 | Return types | Readonly DTOs (`BucketedVariation`, `BucketedFeature`) and backed enums |
 | Data persistence | PSR-16 cache automatically wired as DataStore (no DataStoreManager queue) |
+| Event subscription | `Core::on()` takes a **`string`** — pass `SystemEvents::Ready->value`, not the enum (`EventManager::on()` accepts either) |
+| Preview | `$context->setPreview($experienceId, $variationId)` + `PreviewParam::parse()`; synchronous, no await |
+| User-Agent | Every request is sent as `ConvertAgent/1.0`, applied last so it cannot be overridden |
 
 ## Module Dependency Map
 
@@ -91,10 +99,14 @@ Context
   ├── runs features via → FeatureManager
   ├── accesses data via → DataManager
   ├── evaluates segments via → SegmentsManager
+  ├── resolves preview targets via → PreviewResolver
   └── releases queues via → ApiManager
 DataManager
   ├── buckets via → BucketingManager
   ├── matches rules via → RuleManager
   ├── enqueues tracking via → ApiManager
   └── fires events via → EventManager
+PreviewResolver
+  ├── looks up in-config experiences via → DataManager
+  └── fetches absent ones via → ApiManager::getConfigForExperience()  (?exp=, 60s memoized)
 ```
