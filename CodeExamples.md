@@ -47,6 +47,10 @@ $attributes = new BucketingAttributes([
 | `environment` | `?string` | Override environment for this call |
 | `typeCasting` | `?bool` | Auto-convert feature variable values to the variable's defined type (default: `true`) |
 | `experienceKeys` | `?array` | Limit feature evaluation to specific experiences only |
+| `ignoreLocationProperties` | `?bool` | Skip location matching for this call — no location properties need be supplied and none are consulted (default: `false`); audience and environment gating are unaffected; only the boolean `true` bypasses — any other value, including the string `'true'`, is ignored |
+| `forceVariationId` | `?string` | Force a specific variation instead of bucketing the visitor — **not** preview: environment, location, and audience gating still apply. Preview bypasses every gate and resolves before any bucketing; this steers selection inside normal gating |
+
+`forceVariationId` is scoped to the experience it names: it binds only if the id resolves to a variation on *that* experience, and is otherwise ignored so normal selection proceeds — so on a run-all call, a single id binds on at most one experience and is inert on the rest. It also overrides a conflicting stored decision: a previously persisted variation does not win over an explicit force.
 
 ---
 
