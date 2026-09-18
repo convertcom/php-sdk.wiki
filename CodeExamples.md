@@ -43,12 +43,14 @@ $attributes = new BucketingAttributes([
 | `locationProperties` | `?array` | Key-value pairs used for evaluating experience locations |
 | `visitorProperties` | `?array` | Key-value pairs used for evaluating experience audiences (overwrites same keys from context creation) |
 | `updateVisitorProperties` | `?bool` | Whether to permanently update in-memory visitor properties |
-| `enableTracking` | `?bool` | Whether to track bucketing events immediately (default: `true`) |
+| `enableTracking` | `?bool` | Whether to enqueue the bucketing tracking event (default: `true`). `false` suppresses **only** the event — the decision is still written to the data store, so bucketing stays sticky for later calls |
 | `environment` | `?string` | Override environment for this call |
-| `typeCasting` | `?bool` | Auto-convert feature variable values to the variable's defined type (default: `true`) |
-| `experienceKeys` | `?array` | Limit feature evaluation to specific experiences only |
+| `typeCasting` | `?bool` | Auto-convert feature variable values to the variable's defined type (default: `true`). Read on the feature path only |
+| `experienceKeys` | `?array` | Limit feature evaluation to specific experiences. Read on the feature path only, and honoured by both `runFeature()` and `runFeatures()` |
 | `ignoreLocationProperties` | `?bool` | Skip location matching for this call — no location properties need be supplied and none are consulted (default: `false`); audience and environment gating are unaffected; only the boolean `true` bypasses — any other value, including the string `'true'`, is ignored |
 | `forceVariationId` | `?string` | Force a specific variation instead of bucketing the visitor — **not** preview: environment, location, and audience gating still apply. Preview bypasses every gate and resolves before any bucketing; this steers selection inside normal gating |
+
+All four run methods — `runExperience()`, `runExperiences()`, `runFeature()`, and `runFeatures()` — honour the same per-call control set. `Context` forwards the whole `BucketingAttributes` object on every one of them — through `ExperienceManager` or `FeatureManager` to `DataManager`, where the controls are read — so `enableTracking`, `ignoreLocationProperties`, and `forceVariationId` behave identically whether you are running an experience or a feature. `typeCasting` and `experienceKeys` are the two exceptions: only the feature path reads them, and they are inert on `runExperience()` and `runExperiences()`.
 
 `forceVariationId` is scoped to the experience it names: it binds only if the id resolves to a variation on *that* experience, and is otherwise ignored so normal selection proceeds — so on a run-all call, a single id binds on at most one experience and is inert on the rest. It also overrides a conflicting stored decision: a previously persisted variation does not win over an explicit force.
 
@@ -167,6 +169,7 @@ $features = $context->runFeatures(new BucketingAttributes([
     'locationProperties' => ['url' => '/dashboard'],
     'visitorProperties' => ['tier' => 'premium'],
     'typeCasting' => true,
+    'experienceKeys' => ['specific-experience-key'],
 ]));
 ```
 
@@ -177,6 +180,15 @@ $features = $context->runFeatures(new BucketingAttributes([
 | `$attributes` | `BucketingAttributes\|null` | No | See [BucketingAttributes](#bucketingattributes) above |
 
 **Returns:** `BucketedFeature[]`
+
+`experienceKeys` narrows which **experiences** are bucketed, not which features come back. Every
+declared feature is still present in the result, and a feature carried only by an excluded
+experience is returned with status `Disabled` rather than omitted. `null` and an empty array both
+mean "every experience" — `[]` is not "match nothing". Keys that match no experience in the
+config are ignored, so a list of only unknown keys buckets nothing and every feature comes back
+`Disabled`; the order of the keys is irrelevant, since `DataManager::getEntities()` resolves them
+against the config list. `runFeature()` applies the same experience filter, narrowed further to
+the one feature key you name.
 
 ### Run a Single Feature
 
