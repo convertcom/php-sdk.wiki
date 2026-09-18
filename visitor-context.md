@@ -31,6 +31,10 @@ Every context method that runs experiences or features accepts an optional attri
 | `environment` | string | Override environment for this call |
 | `typeCasting` | boolean | Auto-convert feature variable values to the variable's defined type (default: `true`) |
 | `experienceKeys` | string[] | Limit feature evaluation to specific experiences only |
+| `ignoreLocationProperties` | boolean | Skip location matching for this call -- no location properties need be supplied and none are consulted (default: `false`); audience and environment gating are unaffected; only the boolean `true` bypasses -- any other value is ignored |
+| `forceVariationId` | string | Force a specific variation instead of bucketing the visitor -- NOT preview: environment, location, and audience gating still apply. Preview bypasses every gate and resolves before any bucketing; this steers selection inside normal gating |
+
+`forceVariationId` is scoped to the experience it names: it binds only if the id resolves to a variation on *that* experience, and is otherwise ignored so normal selection proceeds -- so on a run-all call, a single id binds on at most one experience and is inert on the rest. It also overrides a conflicting stored decision: a previously persisted variation does not win over an explicit force. See [QA & Preview](qa-and-preview) for preview, the mechanism this contrasts against.
 
 ```php PHP
 use OpenAPI\Client\BucketingAttributes;

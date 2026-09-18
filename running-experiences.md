@@ -71,6 +71,10 @@ Every context method that runs experiences or features accepts an optional attri
 | `updateVisitorProperties` | boolean | Whether to permanently update in-memory visitor properties |
 | `enableTracking` | boolean | Whether to track bucketing events immediately (default: `true`) |
 | `environment` | string | Override environment for this call |
+| `ignoreLocationProperties` | boolean | Skip location matching for this call -- no location properties need be supplied and none are consulted (default: `false`); audience and environment gating are unaffected; only the boolean `true` bypasses -- any other value is ignored |
+| `forceVariationId` | string | Force a specific variation instead of bucketing the visitor -- NOT preview: environment, location, and audience gating still apply. Preview bypasses every gate and resolves before any bucketing; this steers selection inside normal gating |
+
+See [creating a user context](visitor-context) for the full attributes reference.
 
 ## BucketedVariation
 

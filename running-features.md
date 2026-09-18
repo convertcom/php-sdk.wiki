@@ -55,7 +55,9 @@ $features = $context->runFeatures(new BucketingAttributes([
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| attributes | object | No | Bucketing attributes (see [creating a user context](visitor-context) for the full attributes reference), plus `typeCasting` (boolean, default: `true`) |
+| attributes | object | No | Bucketing attributes (see [creating a user context](visitor-context) for the full attributes reference), plus: |
+| | | | `typeCasting` (boolean) -- auto-convert values to the variable's defined type (default: `true`) |
+| | | | `experienceKeys` (string[]) -- limit evaluation to specific experiences only |
 
 **Returns:** An array of `BucketedFeature` objects.
 
