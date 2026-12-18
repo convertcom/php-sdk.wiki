@@ -114,7 +114,7 @@ While a non-empty `debugToken` is set, the SDK:
 
 - appends `debug_token=<token>` **and forces `_conv_low_cache=1`** onto every config-fetch URL, regardless of `network.cacheLevel`;
 - **bypasses the PSR-16 config cache entirely** — the config cache entry is neither read nor written, so every request fetches live from origin (`dataRefreshInterval` has no effect while the token is set);
-- **redacts the token from log output**, including the `endpoint` field of debug/error entries and the message of any PSR-18 client exception (which is also redacted in the `RuntimeException` the SDK rethrows);
+- **redacts the token from log output**, including the `endpoint` field of debug/warn/error entries and the message of any PSR-18 client exception (which is also redacted in the `RuntimeException` the SDK rethrows);
 - **never sends the token to the tracking endpoint** — it rides on config requests only.
 
 An empty-string `debugToken` is treated as unset.

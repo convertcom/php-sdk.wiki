@@ -34,6 +34,10 @@ if ($sdk->isReady()) {
 }
 ```
 
+`ApiManager::getConfig()` **retries** the fetch after a PSR-18 client exception, such as a refused connection, or an HTTP status from 500 to 599. It makes up to 3 attempts in all, waiting 100 ms before the second and 300 ms before the third. Any other non-2xx status, 4xx included, fails on the first attempt. Each retried attempt logs one `warn` entry (`'status' => 'retry'`), and the last failed attempt logs an `error` entry.
+
+`ConvertSDK::create()` blocks through every attempt, so a failing CDN adds up to 400 ms of back-off to the time the requests take. A config served from the PSR-16 cache skips the fetch and its retries. When the fetch finally fails, `create()` still returns, but `isReady()` returns `false` and the `Ready` event fires with a `ConfigFetchException` as its error.
+
 ## Using Static Configuration
 
 Provide a project configuration array directly. The config data can be fetched from `https://cdn-4.convertexperiments.com/api/v1/config/{account_id}/{project_id}`.
